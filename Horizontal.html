@@ -70,7 +70,7 @@ bg-aesthetic {
     text-align: left;
     cursor: pointer;
     transform: none;
-    padding-left: 25px;
+    padding-left: 22px;
     padding-top: 65px;
   }
       .timer-label { font-size: 15px; color: #facc15; letter-spacing: 0.4px; }
@@ -84,7 +84,7 @@ bg-aesthetic {
     transform: none;
     padding-top: 0;
     margin-top: 38px;
-    margin-right: 22px;
+    margin-right: 10px;
   }
   .header-title { font-size: 14.5px; color: #facc15; text-transform: uppercase; }
   .header-sub { font-size: 9.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 1px; }
@@ -412,10 +412,9 @@ background: transparent;
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <div id="champ-timer" style="font-size:62px;line-height:1;">10:00</div>
-          <button id="pause-btn" onclick="toggleGamePause()" style="background:rgba(255,255,255,0.12);position: fixed; left: 4px; top: 14px; z-index: 50;
+          <button id="pause-btn" onclick="toggleGamePause()" style="background:rgba(255,255,255,0.12);position: fixed; left:1px; top: 5px; z-index: 50;
 border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:25px;font-weight:900;border-radius:5px;padding:1px 5px;cursor:pointer;">⏸</button>
         </div>
-        <div id="voter-lb-stage" style="position:absolute;top:100%;left:45px;margin-top:-1px;width:200px;height:52px;pointer-events:none;z-index:25;">
           <div style="display:inline-block;font-size:12px;font-weight:900;color:#fde047;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
           <div style="position:relative;width:200px;height:52px;perspective:650px;">
             <div id="voter-lb-card" style="position:relative;width:200px;height:52px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
