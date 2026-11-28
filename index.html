@@ -1617,10 +1617,8 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
 
   // Save Super Chat or exact "[Country] Win" for the NEXT round only (never affects current battle)
   if (isSuperChat || (exactWinCountry && isOwnerOrMod)) {
-    if (!window.nextRoundSuperQueue.includes(country.name)) {
-      window.nextRoundSuperQueue.push(country.name);
-    }
-  }
+  window.nextRoundSuperQueue.push(country.name);
+}
 
   votes[country.name] = (votes[country.name] || 0) + 1;
   const totalAllVotes = Object.values(votes).reduce((a, b) => a + b, 0);
@@ -2276,6 +2274,7 @@ window.finalWarSpotlight = null;
 window.finalWarSplash = null;
 
 function startFinalWarSequence(finalPool) {
+  if (window.noDeathCountries) window.noDeathCountries.clear();
   window.isFinalWar = true;
   window.finalWarIntroActive = true;
   fighters = [];
