@@ -1598,10 +1598,30 @@ function parseVote(text) {
   return null;
 }
 window.recentVoteFeed = window.recentVoteFeed || [];
+window.noDeathCountries = window.noDeathCountries || new Set();
+window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
 
-function registerVote(user, message) {
-  const country = parseVote(message);
+function checkExactWinCommand(text) {
+  const match = String(text || "").trim().match(/^(.+?)\s+win$/i);
+  if (!match) return null;
+  return parseVote(match[1]);
+}
+
+function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) {
+  const cleanMsg = String(message || "").trim();
+  if (!cleanMsg) return;
+
+  const exactWinCountry = checkExactWinCommand(cleanMsg);
+  const country = exactWinCountry || parseVote(cleanMsg);
   if (!country) return;
+
+  // Save Super Chat or exact "[Country] Win" for the NEXT round only (never affects current battle)
+  if (isSuperChat || (exactWinCountry && isOwnerOrMod)) {
+    if (!window.nextRoundSuperQueue.includes(country.name)) {
+      window.nextRoundSuperQueue.push(country.name);
+    }
+  }
+
   votes[country.name] = (votes[country.name] || 0) + 1;
   const totalAllVotes = Object.values(votes).reduce((a, b) => a + b, 0);
   if (totalAllVotes > 0 && totalAllVotes % 10 === 0) {
@@ -1620,6 +1640,8 @@ function registerVote(user, message) {
   renderVoteUI();
   updateTopVoterBoard(user || "Viewer");
 }
+
+
 
 window.voterTotals = window.voterTotals || {};
 window._voterRowNodes = window._voterRowNodes || {};
@@ -1840,19 +1862,22 @@ function updateTopVoterBoard(voterName) {
       ws.onopen = () => {
         if (activeWs === ws) updateDot(true);
       };
-      ws.onmessage = (e) => {
+            ws.onmessage = (e) => {
         if (activeWs === ws) updateDot(true);
         try {
           const data = JSON.parse(e.data);
           const user = data.user || "Viewer";
           const text = data.message || "";
-          if (text) registerVote(user, text);
+          const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
+          const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
+          if (text) registerVote(user, text, isSuper, isMod);
         } catch (err) {
           if (typeof e.data === "string" && e.data.trim()) {
-            registerVote("Viewer", e.data.trim());
+            registerVote("Viewer", e.data.trim(), false, false);
           }
         }
       };
+
       ws.onclose = () => {
         if (activeWs === ws) {
           activeWs = null;
@@ -2091,6 +2116,25 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
 });
 
   }
+    window.noDeathCountries.clear();
+  if (Array.isArray(window.nextRoundSuperQueue) && window.nextRoundSuperQueue.length > 0) {
+    const vipName = window.nextRoundSuperQueue.shift();
+    window.noDeathCountries.add(vipName);
+
+    const vipCountryObj = getCountryByName(vipName);
+    const alreadyInLineup = lineUpList.some(item => item && item.country && item.country.name === vipName);
+    if (!alreadyInLineup && vipCountryObj && lineUpList.length > 0) {
+      lineUpList[lineUpList.length - 1] = {
+        country: vipCountryObj,
+        isChamp: false,
+        votes: votes[vipName] || 1,
+        voter: lastVoterByCountry[vipName] || "VIP",
+        role: `${votes[vipName] || 1} VOTE${(votes[vipName] || 1) === 1 ? "" : "S"}`,
+        _barIndex: lineUpList.length - 1
+      };
+    }
+  }
+
 assignLineUpStringColors();
     votes = {};
   lastVoterByCountry = {};
@@ -2818,7 +2862,7 @@ fighters = lineUpList.map((item, idx) => {
     window.battleStartTime = 0;
     gameState = "DEPLOY";
 
-  bannerText = "";
+      bannerText = "";
   bannerSub = "";
   playDeploySweep();
 }
@@ -2919,8 +2963,9 @@ for (let k = 0; k < 4; k++) {
       }
     }
     
-    for (const enemy of alive) {
+        for (const enemy of alive) {
       if (enemy === f) continue;
+      if (window.noDeathCountries && window.noDeathCountries.has(enemy.country.name)) continue;
       let cutAny = false;
                   for (const st of enemy.strings) {
         if (!st.alive) continue;
@@ -3017,7 +3062,7 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
     champWins[win.name] = (champWins[win.name] || 0) + 1;
     renderTopBars();
     winAnimProgress = 0;
-    gameState = "ROUND_END";
+gameState = "ROUND_END";
     stateTimer = 6.20;
     bannerText = `${win.name} WINS!`;
     bannerSub = "";
@@ -3334,15 +3379,19 @@ function draw() {
 
 
 
-  if (!bannerText && gameState !== "REVEAL") {
-    ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.font = "900 22px Arial Black, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("@RedMoon", CX, CY);
-    ctx.restore();
-  }
+    // Permanent Canvas Watermarks (never disappear during eliminations & never trigger Sketchware TTS)
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.font = "900 22px Arial Black, sans-serif";
+  ctx.fillText("@RedMoon", CX, CY);
+
+  ctx.fillStyle = "rgba(250, 204, 21, 0.50)";
+  ctx.font = "900 13px Arial Black, sans-serif";
+  ctx.fillText("SUPER CHAT = WIN NEXT ROUND 👑", CX, CY + ARENA_R * 0.22);
+  ctx.restore();
+
 
     if (gameState === "INTRO") {
   // 1.0s center title shrink: starts big (1.75x) and shrinks smoothly to normal center size (1.0x)
