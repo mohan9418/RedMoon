@@ -2,47 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=1280, user-scalable=no">
 <title>RedMoon - Country String Battle</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; user-select: none; }
 
+    html,
   body {
     background: #000000;
     color: #ffffff;
-    height: 100vh;
-    width: 100vw;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
   }
-
+  
   #game-shell {
-    position: relative;
+    position: fixed;
+    left: 50%;
+    top: 50%;
     width: 1280px;
     height: 720px;
-    flex-shrink: 0;
+    margin: 0;
     transform-origin: center center;
+    transform: translate(-50%, -50%) scale(0.8);
     overflow: hidden;
     background-color: #180207;
   }
 
+
+
   #bg-aesthetic {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-color: #180207;
     background-image:
       linear-gradient(180deg, rgba(10, 1, 3, 0.25) 0%, transparent 18%, transparent 72%, rgba(12, 1, 4, 0.45) 100%),
       radial-gradient(
         circle at 50% 50%,
-        transparent 328px,
-        rgba(255, 30, 86, 0.9) 336px,
-        rgba(225, 29, 72, 0.52) 352px,
-        rgba(159, 18, 57, 0.24) 380px,
-        transparent 440px
+        transparent 308px,
+        rgba(255, 30, 86, 0.92) 315px,
+        rgba(225, 29, 72, 0.52) 330px,
+        rgba(159, 18, 57, 0.24) 356px,
+        transparent 420px
       ),
       radial-gradient(ellipse 90% 24% at 50% 0%, rgba(225, 29, 72, 0.45) 0%, transparent 78%),
       radial-gradient(ellipse 95% 26% at 50% 100%, rgba(225, 29, 72, 0.38) 0%, transparent 80%),
@@ -51,33 +51,34 @@
         rgba(255, 255, 255, 0.09) 0deg 4deg,
         transparent 4deg 14deg
       ),
-      radial-gradient(circle at 50% 50%, #5c061c 0%, #330310 62%, #180207 100%);
+      radial-gradient(circle at 50% 50%, #5c061c 0%, #330310 62%, #180207 100%) !important;
   }
 
-  #top-bar { display: contents; }
 
-  /* Left Column: Timer & Top Voters */
+  #top-bar { display: contents !important; }
+
+  /* Top-Left: Timer & Top Voters */
   .timer-box {
     position: absolute;
     left: 34px;
-    top: 96px;
+    top: 82px;
     text-align: left;
     cursor: pointer;
     z-index: 25;
   }
   .timer-label { font-size: 16px; color: #facc15; letter-spacing: 0.4px; }
-  #champ-timer { font-size: 76px; line-height: 1; color: #ffffff; letter-spacing: -1px; margin-top: 2px; }
+  #champ-timer { font-size: 72px; line-height: 1; color: #ffffff; letter-spacing: -1px; margin-top: 2px; }
 
   /* Lower-Right: NEW CHAMPIONSHIP & Win Bars */
   .header-right {
     position: absolute;
     right: 28px;
-    top: 390px;
+    top: 392px;
     text-align: right;
     z-index: 25;
   }
-  .header-title { font-size: 17px; color: #facc15; text-transform: uppercase; }
-  .header-sub { font-size: 10.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 2px; white-space: nowrap; }
+  .header-title { font-size: 15px; color: #facc15; text-transform: uppercase; }
+  .header-sub { font-size: 9.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 2px; white-space: nowrap; }
 
   #top-bars-list {
     position: absolute;
@@ -96,14 +97,14 @@
   .win-bar-fill { height: 100%; display: flex; align-items: center; padding-left: 6px; font-size: 10.5px; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
   .win-bar-num { font-size: 13px; color: #facc15; min-width: 16px; text-align: right; }
 
-  /* Center Arena Circle */
+  /* Center Arena Circle (560px leaves clean space for left timer & right bars) */
   #arena-wrap {
     position: absolute;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 650px;
-    height: 650px;
+    width: 680px;
+    height: 680px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -111,7 +112,7 @@
     z-index: 20;
   }
 
-  canvas {
+    #gameCanvas {
     width: 100% !important;
     height: 100% !important;
     display: block;
@@ -197,8 +198,6 @@
     font-size: 13px;
   }
   .hof-row.highlight { border: 1.5px solid #facc15; background: rgba(250,204,21,0.2); }
-  .hof-flag-mini { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin: 0 5px; }
-  .hof-new-tag { background: #facc15; color: #000; font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-right: 5px; }
   .hof-badge {
     background: #facc15;
     color: #000;
@@ -215,8 +214,8 @@
   #bottom-panel {
     position: absolute;
     right: 28px;
-    top: 28px;
-    width: 295px;
+    top: 24px;
+    width: 300px;
     padding: 0;
     margin: 0;
     z-index: 30;
@@ -226,7 +225,7 @@
   #chat-feed {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     width: 100%;
   }
   .chat-row {
@@ -236,7 +235,7 @@
     background: #000000;
     border-left: 3px solid #38bdf8;
     border-radius: 5px;
-    padding: 3px 9px;
+    padding: 4px 10px;
     font-size: 12px;
   }
   .chat-row.rank-1 {
@@ -244,22 +243,29 @@
     border-left: 3px solid #facc15;
   }
   .chat-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden; margin-right: 6px; }
-  .chat-flag-img { width: 21px; height: 21px; object-fit: contain; background: transparent; box-shadow: none; border: none; flex-shrink: 0; }
+  .chat-flag-img { width: 21px; height: 21px; object-fit: contain; flex-shrink: 0; }
   .chat-country { font-size: 11.5px; white-space: nowrap; }
   .chat-user { color: #cbd5e1; font-family: Arial, sans-serif; font-weight: bold; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-right { color: #facc15; font-weight: 900; font-size: 11px; white-space: nowrap; }
 
-  /* Bottom-Left VOTES Strip */
-  .votes-word { font-size: 15px; color: #facc15; letter-spacing: 0.5px; }
-  #top-flags-bar { display: flex; align-items: center; gap: 6px; }
+/* Bottom-Left VOTES Strip (MUST be absolute inside #game-shell, NOT fixed) */
+.votes-strip {
+  position: absolute;
+  left: 34px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 45;
+}
+  .votes-word { font-size: 16px; color: #facc15; letter-spacing: 0.5px; }
+  #top-flags-bar { display: flex; align-items: center; gap: 7px; }
   .vote-bubble {
     position: relative;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     overflow: visible;
-    background: transparent;
-    box-shadow: none;
     flex-shrink: 0;
   }
   .vote-bubble img {
@@ -268,7 +274,6 @@
     border-radius: 50%;
     object-fit: cover;
     display: block;
-    background: transparent;
   }
   .vote-bubble span {
     position: absolute;
@@ -286,7 +291,7 @@
     justify-content: center;
     align-items: center;
   }
-  #bottom-panel > div:nth-child(2) { display: none !important; }
+  .vote-cta { display: none !important; }
   #top-flags-bar > *:nth-child(n+8) { display: none !important; }
 </style>
 
@@ -294,7 +299,7 @@
 <body>
 <div id="game-shell">
   <div id="bg-aesthetic"></div>
-             <div id="top-bar" style="position:relative;">
+           <div id="top-bar">
       <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:28px;top:18px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
       <div class="timer-box">
         <div class="timer-label" style="display:flex;align-items:center;gap:5px;font-size:15px;">
@@ -324,14 +329,11 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
 <div id="total-stream-votes-pill" style="position:absolute;left:50px;top:40px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
 
 
-      <div class="header-right">
-
-            <div class="header-title" style="font-size:13px;">NEW CHAMPIONSHIP</div>
-      <div class="header-sub" style="white-space:nowrap; font-size:8.5px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
-
-      <div id="top-bars-list"></div>
-    </div>
-  </div>
+           <div class="header-right">
+        <div class="header-title" style="font-size:13px;">NEW CHAMPIONSHIP</div>
+        <div class="header-sub" style="white-space:nowrap; font-size:8.5px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
+        <div id="top-bars-list"></div>
+      </div>
 
   <div id="arena-wrap">
     <canvas id="gameCanvas"></canvas>
@@ -356,16 +358,15 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
     </div>
   </div>
 
-  <div id="bottom-panel">
-    <div class="votes-strip">
-      <span class="votes-word">VOTES</span>
-      <div id="top-flags-bar"></div>
-    </div>
-    <div class="vote-cta">COMMENT A COUNTRY • TOP 5 PLAY NEXT!</div>
+    <div id="bottom-panel">
     <div id="chat-feed"></div>
   </div>
-</div>
 
+  <div class="votes-strip">
+    <span class="votes-word">VOTES</span>
+    <div id="top-flags-bar"></div>
+  </div>
+</div>
 <script>
 const COUNTRIES = [
   { name: "INDIA", code: "in", flag: "🇮🇳", color: "#ff9933", aliases: ["india", "indian", "ind", "bharat"] },
@@ -3406,12 +3407,17 @@ function draw() {
     const cRect = cEl ? cEl.getBoundingClientRect() : null;
     const barEl = document.getElementById("top-flags-bar");
 
-    let flyLayer = document.getElementById("fly-flags-layer");
-    if (!flyLayer) {
+            const shellEl = document.getElementById("game-shell") || document.body;
+    const sRect = shellEl.getBoundingClientRect();
+    const shellScale = sRect.width ? (sRect.width / 1280) : 1;
+
+        let flyLayer = document.getElementById("fly-flags-layer");
+    if (!flyLayer || flyLayer.parentElement !== shellEl) {
+      if (flyLayer) flyLayer.remove();
       flyLayer = document.createElement("div");
       flyLayer.id = "fly-flags-layer";
-      flyLayer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9999;";
-      document.body.appendChild(flyLayer);
+      flyLayer.style.cssText = "position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:99;overflow:hidden;";
+      shellEl.appendChild(flyLayer);
     }
     flyLayer.style.display = "block";
 
@@ -3459,22 +3465,22 @@ function draw() {
         const iconEl = barChildren.at(Math.min(barIdx, Math.max(0, barChildren.length - 1))) || barEl;
         const iRect = iconEl.getBoundingClientRect();
 
-        const startScreenX = iRect.left + iRect.width * 0.5;
-        const startScreenY = iRect.top + iRect.height * 0.5;
+                       const startScreenX = (iRect.left + iRect.width * 0.5 - sRect.left) / shellScale;
+        const startScreenY = (iRect.top + iRect.height * 0.5 - sRect.top) / shellScale;
 
-        const scaleX = cRect.width / W;
-        const scaleY = cRect.height / H;
-        const targetScreenX = cRect.left + sx * scaleX;
-        const targetScreenY = cRect.top + sy * scaleY;
+        const targetScreenX = (cRect.left - sRect.left) / shellScale + sx;
+        const targetScreenY = (cRect.top - sRect.top) / shellScale + sy;
 
-        const startSize = Math.max(24, iRect.width || 26);
-        const endSize = Math.round((BIG_SLOT_R * 2 * scaleX) * (80 / 70));
+        const startSize = Math.max(24, (iRect.width / shellScale) || 30);
+        const endSize = Math.round((BIG_SLOT_R * 2) * (80 / 70));
 
-        const curSize = startSize + (endSize - startSize) * t;
-
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         const arcLift = Math.sin(t * Math.PI) * 58;
-        const curX = startScreenX + (targetScreenX - startScreenX) * t;
-        const curY = startScreenY + (targetScreenY - startScreenY) * t - arcLift;
+
+                const curX = startScreenX + (targetScreenX - startScreenX) * ease;
+        const curY = startScreenY + (targetScreenY - startScreenY) * ease - arcLift;
+        const curSize = startSize + (endSize - startSize) * ease;
+
         const neonCol = item.stringColor || NEON_PALETTE.at(i % NEON_PALETTE.length);
 
         if (!flyCanvas) {
@@ -3614,7 +3620,7 @@ function draw() {
 
 
 flyCanvas.style.cssText = `
-  position:fixed;
+  position:absolute;
   left:${curX - curSize / 2}px;
   top:${curY - curSize / 2}px;
   width:${curSize}px;
@@ -3623,7 +3629,6 @@ flyCanvas.style.cssText = `
   display:block;
   pointer-events:none;
 `;
-
         continue;
       }
 
@@ -4162,9 +4167,16 @@ const dt = window.gameDt;
   const s = String(champSecondsLeft % 60).padStart(2, "0");
   document.getElementById("champ-timer").textContent = `${m}:${s}`;
 }, 1000);
-document.body.addEventListener("click", () => {
-  if (audioCtx.state === "suspended") audioCtx.resume();
-}, { once: true });
+  document.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (e) {}
+  });
 resize();
 startNewChampionship();
 requestAnimationFrame(loop);
@@ -4215,55 +4227,36 @@ document.addEventListener("click", () => {
 }, { once: true });
 </script>
 <script>
-  (function setup16x9Stage() {
+  function fitExact16x9() {
     const shell = document.getElementById("game-shell");
     if (!shell) return;
-    
-    function applyExact16x9Layout() {
-      // 1. Move VOTES bar to bottom-left inside 16:9 shell
-      const topFlags = document.getElementById("top-flags-bar");
-      const votesBar = topFlags ? topFlags.parentElement : null;
-      if (votesBar && votesBar.parentElement !== shell) {
-        shell.appendChild(votesBar);
-      }
-      if (votesBar) {
-        votesBar.style.cssText = "position:absolute !important; left:34px !important; bottom:24px !important; top:auto !important; width:310px !important; display:flex !important; align-items:center !important; gap:7px !important; flex-wrap:nowrap !important; justify-content:flex-start !important; z-index:45 !important;";
-      }
-      
-      // 2. Pin 4-row table (#bottom-panel) cleanly at top-right inside 16:9 shell
-      const bottomPanel = document.getElementById("bottom-panel");
-      if (bottomPanel) {
-        bottomPanel.style.cssText = "position:absolute !important; right:28px !important; top:24px !important; bottom:auto !important; left:auto !important; width:295px !important; padding:0 !important; margin:0 !important; z-index:40 !important; background:transparent !important;";
-        bottomPanel.querySelectorAll(":scope > div").forEach(div => {
-          if (div.id !== "chat-feed") div.style.display = "none";
-        });
-      }
-      
-      // 3. Keep circle at 580px so full top & bottom rim fit with clean gap on left & right
-      const arenaWrap = document.getElementById("arena-wrap");
-      if (arenaWrap) {
-        arenaWrap.style.cssText = "position:absolute !important; left:50% !important; top:50% !important; transform:translate(-50%, -50%) !important; width:580px !important; height:580px !important; display:flex !important; justify-content:center !important; align-items:center !important; margin:0 !important; z-index:20 !important;";
-      }
-      
-      // 4. Keep TOTAL VOTES pill aligned cleanly below pause button
-      const tvPill = document.getElementById("total-stream-votes-pill");
-      if (tvPill) {
-        tvPill.style.left = "34px";
-        tvPill.style.top = "62px";
-      }
-      
-      // 5. Scale 1280x720 stage to fit screen
-      const vw = document.documentElement.clientWidth || window.innerWidth;
-      const vh = document.documentElement.clientHeight || window.innerHeight;
-      const scale = Math.min(vw / 1280, vh / 720);
-      shell.style.transform = `scale(${scale})`;
-    }
-    
-    window.addEventListener("load", applyExact16x9Layout);
-    window.addEventListener("resize", applyExact16x9Layout);
-    setInterval(applyExact16x9Layout, 300);
-    applyExact16x9Layout();
-  })();
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const scale = Math.min(vw / 1280, vh / 720);
+    shell.style.position = "fixed";
+    shell.style.left = "50%";
+    shell.style.top = "50%";
+    shell.style.width = "1280px";
+    shell.style.height = "720px";
+    shell.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  window.addEventListener("load", () => {
+    fitExact16x9();
+    if (typeof resize === "function") resize();
+  });
+  window.addEventListener("resize", fitExact16x9);
+  window.addEventListener("orientationchange", () => setTimeout(fitExact16x9, 150));
+  document.addEventListener("fullscreenchange", () => setTimeout(fitExact16x9, 150));
+  fitExact16x9();
+
+  document.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+    } catch (e) {}
+    setTimeout(fitExact16x9, 200);
+  });
 </script>
 </body>
 </html>
