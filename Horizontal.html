@@ -62,7 +62,7 @@
   /* Top-Left: Timer & Top Voters */
   .timer-box {
     position: absolute;
-    left: 90px;
+    left: 20px;
     top: 82px;
     text-align: left;
     cursor: pointer;
@@ -303,7 +303,7 @@
 <div id="game-shell">
   <div id="bg-aesthetic"></div>
            <div id="top-bar">
-      <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:90px;top:8px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
+      <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:20px;top:8px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
       <div class="timer-box">
         <div class="timer-label" style="display:flex;align-items:center;gap:5px;font-size:15px;">
           <span id="termux-dot" title="Termux Live Chat Status" style="width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:inline-block;flex-shrink:0;"></span>
@@ -312,13 +312,13 @@
         <div style="display:flex;align-items:center;gap:6px;">
           <div id="champ-timer" style="font-size:68px;line-height:1;">10:00</div>
         </div>
-         <div style="display:inline-block;margin-left:15px;font-size:12px;font-weight:900;color:#fde047;;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
-         <div style="position:relative;margin-left:15px;width:200px;height:52px;perspective:650px;">
-            <div id="voter-lb-card" style="position:relative;width:200px;height:52px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
+         <div style="display:inline-block;margin-left:50px;font-size:15px;font-weight:900;color:#fde047;;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
+         <div style="position:relative;margin-left:50px;width:230px;height:62px;perspective:650px;">
+            <div id="voter-lb-card" style="position:relative;width:230px;height:62px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
               <div id="voter-lb-front" style="position:absolute;inset:0;width:200px;height:52px;backface-visibility:hidden;background:transparent;border:none;padding:0;box-sizing:border-box;">
-                <div id="voter-lb-rows" style="position:relative;width:200px;height:52px;overflow:hidden;"></div>
+                <div id="voter-lb-rows" style="position:relative;width:230px;height:62px;overflow:hidden;"></div>
               </div>
-              <div id="voter-lb-back" style="position:absolute;inset:0;width:200px;height:52px;backface-visibility:hidden;transform:rotateY(180deg);overflow:hidden;background:linear-gradient(135deg,rgba(250,204,21,0.34),rgba(234,88,12,0.40));border:1px solid #facc15;border-radius:5px;padding:2px 5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+              <div id="voter-lb-back" style="position:absolute;inset:0;width:230px;height:62px;backface-visibility:hidden;transform:rotateY(180deg);overflow:hidden;background:linear-gradient(135deg,rgba(250,204,21,0.34),rgba(234,88,12,0.40));border:1px solid #facc15;border-radius:5px;padding:2px 5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
                 <div style="font-size:7.8px;font-weight:900;color:#fde047;letter-spacing:0.3px;line-height:2.05;white-space:nowrap;max-width:154px;overflow:hidden;">👑 <span id="voter-champ-sub">#1 GOLD • 10 VOTES</span></div>
                 <div id="voter-champ-stars" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;"></div>
@@ -329,7 +329,7 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
         </div>
       </div>
       
-<div id="total-stream-votes-pill" style="position:absolute;left:90px;top:60px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
+<div id="total-stream-votes-pill" style="position:absolute;left:20px;top:60px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
 
 
            <div class="header-right">
