@@ -34,6 +34,8 @@
 
 
   #bg-aesthetic {
+    position: absolute;
+    inset: 0;
     background-image:
       linear-gradient(180deg, rgba(10, 1, 3, 0.25) 0%, transparent 18%, transparent 72%, rgba(12, 1, 4, 0.45) 100%),
       radial-gradient(
@@ -60,7 +62,7 @@
   /* Top-Left: Timer & Top Voters */
   .timer-box {
     position: absolute;
-    left: 34px;
+    left: 90px;
     top: 82px;
     text-align: left;
     cursor: pointer;
@@ -72,7 +74,7 @@
   /* Lower-Right: NEW CHAMPIONSHIP & Win Bars */
   .header-right {
     position: absolute;
-    right: 28px;
+    right: 30px;
     top: 392px;
     text-align: right;
     z-index: 25;
@@ -213,9 +215,9 @@
   /* Top-Right 4-Row Table */
   #bottom-panel {
     position: absolute;
-    right: 28px;
+    right: 10px;
     top: 24px;
-    width: 300px;
+    width: 345px;
     padding: 0;
     margin: 0;
     z-index: 30;
@@ -251,19 +253,20 @@
 /* Bottom-Left VOTES Strip (MUST be absolute inside #game-shell, NOT fixed) */
 .votes-strip {
   position: absolute;
-  left: 34px;
-  bottom: 24px;
+  left: 94px;
+  bottom: 44px;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   z-index: 45;
 }
   .votes-word { font-size: 16px; color: #facc15; letter-spacing: 0.5px; }
   #top-flags-bar { display: flex; align-items: center; gap: 7px; }
   .vote-bubble {
     position: relative;
-    width: 32px;
-    height: 32px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     overflow: visible;
     flex-shrink: 0;
@@ -283,9 +286,9 @@
     color: #facc15;
     border: 1.5px solid #ffffff;
     border-radius: 50%;
-    width: 15px;
-    height: 15px;
-    font-size: 9px;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
     font-weight: 900;
     display: flex;
     justify-content: center;
@@ -300,7 +303,7 @@
 <div id="game-shell">
   <div id="bg-aesthetic"></div>
            <div id="top-bar">
-      <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:28px;top:18px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
+      <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:90px;top:8px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
       <div class="timer-box">
         <div class="timer-label" style="display:flex;align-items:center;gap:5px;font-size:15px;">
           <span id="termux-dot" title="Termux Live Chat Status" style="width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:inline-block;flex-shrink:0;"></span>
@@ -309,8 +312,8 @@
         <div style="display:flex;align-items:center;gap:6px;">
           <div id="champ-timer" style="font-size:68px;line-height:1;">10:00</div>
         </div>
-          <div style="display:inline-block;font-size:12px;font-weight:900;color:#fde047;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
-          <div style="position:relative;width:200px;height:52px;perspective:650px;">
+         <div style="display:inline-block;margin-left:15px;font-size:12px;font-weight:900;color:#fde047;;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
+         <div style="position:relative;margin-left:15px;width:200px;height:52px;perspective:650px;">
             <div id="voter-lb-card" style="position:relative;width:200px;height:52px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
               <div id="voter-lb-front" style="position:absolute;inset:0;width:200px;height:52px;backface-visibility:hidden;background:transparent;border:none;padding:0;box-sizing:border-box;">
                 <div id="voter-lb-rows" style="position:relative;width:200px;height:52px;overflow:hidden;"></div>
@@ -326,11 +329,11 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
         </div>
       </div>
       
-<div id="total-stream-votes-pill" style="position:absolute;left:50px;top:40px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
+<div id="total-stream-votes-pill" style="position:absolute;left:90px;top:60px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
 
 
            <div class="header-right">
-        <div class="header-title" style="font-size:13px;">NEW CHAMPIONSHIP</div>
+        <div class="header-title" style="font-size:18px;">NEW CHAMPIONSHIP</div>
         <div class="header-sub" style="white-space:nowrap; font-size:8.5px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
         <div id="top-bars-list"></div>
       </div>
@@ -1449,7 +1452,7 @@ let W, H, CX, CY, ARENA_R;
 
 function resize() {
   const wrap = document.getElementById("arena-wrap");
-  const dpr = Math.max(window.devicePixelRatio || 1, 4);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   W = wrap.clientWidth;
   H = wrap.clientHeight;
   canvas.width = W * dpr;
@@ -2413,7 +2416,7 @@ function startShrinkToBattle() {
   if (typeof playShrinkSweep === "function") playShrinkSweep();
 
   const startT = performance.now();
-  const dur = 1150;
+  const dur = 850;
 
   function stepShrink(now) {
     const t = Math.min(1, (now - startT) / dur);
@@ -2773,7 +2776,7 @@ fighters = lineUpList.map((item, idx) => {
     const centerA = (idx / count) * Math.PI * 2 + Math.PI * 0.65;
     const startA = centerA - span * 0.485;
     const endA = centerA + span * 0.485;
-    const spawnR = ARENA_R * 0.32;
+    const spawnR = ARENA_R * 0.30;
     const speed = ARENA_R * 0.0075;
 
 
@@ -2851,8 +2854,7 @@ function updateBattle() {
       }
 
       const speedMult = (Array.isArray(alive) && alive.length === 2) ? 1.75 : 1.0;
-      const rawDt = (typeof window.gameDt === "number" && window.gameDt > 0) ? window.gameDt : 0.0166;
-      const dtScale = Math.min(rawDt, 0.033) * 60;
+      const dtScale = 1.0;
       f.x += f.vx * speedMult * dtScale;
       f.y += f.vy * speedMult * dtScale;
       const dx = f.x - CX;
@@ -3111,7 +3113,7 @@ function drawCircleFlag(country, x, y, r, borderCol) {
 
   if (FLAG_STYLE === "NEON" || FLAG_STYLE === "PULSE_CORE") {
     ctx.shadowColor = ringColor;
-    ctx.shadowBlur = r * 0.45;
+    ctx.shadowBlur = gameState === "SHRINK_TO_PLAY" ? 0 : r * 0.45;
   } else if (FLAG_STYLE !== "ORIGINAL") {
     ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
     ctx.shadowBlur = r * 0.25;
@@ -3188,7 +3190,7 @@ function drawCircleFlag(country, x, y, r, borderCol) {
 
     // Sleek outer glowing energy ring
     ctx.shadowColor = ringColor;
-    ctx.shadowBlur = Math.max(6, r * 0.38);
+    ctx.shadowBlur = gameState === "SHRINK_TO_PLAY" ? 0 : Math.max(6, r * 0.38);
     ctx.beginPath();
     ctx.arc(x, y, r + Math.max(0.4, r * 0.015), 0, Math.PI * 2);
     ctx.lineWidth = Math.max(1.1, r * 0.052);
@@ -3749,37 +3751,33 @@ flyCanvas.style.cssText = `
       if (f.eliminated) continue;
       if (gameState === "ROUND_END") continue;
       
-              ctx.save();
-ctx.imageSmoothingEnabled = false;
-ctx.shadowBlur = 0;
-ctx.globalAlpha = 0.95;
-ctx.strokeStyle = f.country.color;
-ctx.lineWidth = 1.85;
-ctx.beginPath();
-for (const st of f.strings) {
-  if (!st.alive) continue;
-  const tx = f.x + (st.ax - f.x) * p;
-  const ty = f.y + (st.ay - f.y) * p;
-  ctx.moveTo(f.x, f.y);
-  ctx.lineTo(tx, ty);
-}
-ctx.stroke();
+                    ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.95;
+      ctx.strokeStyle = f.country.color;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      for (const st of f.strings) {
+        if (!st.alive) continue;
+        const tx = f.x + (st.ax - f.x) * p;
+        const ty = f.y + (st.ay - f.y) * p;
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(tx, ty);
+      }
+      ctx.stroke();
 
-ctx.fillStyle = f.country.color;
-ctx.beginPath();
-for (const st of f.strings) {
-  if (!st.alive) continue;
-  const tx = f.x + (st.ax - f.x) * p;
-  const ty = f.y + (st.ay - f.y) * p;
-  ctx.moveTo(tx + 2.2, ty);
-  ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
-}
-ctx.fill();
-ctx.restore();
-
-
-
-
+      // Only draw anchor dots once strings touch the arena wall (prevents Android GPU wedge glitch during deploy)
+      if (p >= 0.98) {
+        ctx.fillStyle = f.country.color;
+        ctx.beginPath();
+        for (const st of f.strings) {
+          if (!st.alive) continue;
+          ctx.rect(st.ax - 1.8, st.ay - 1.8, 3.6, 3.6);
+        }
+        ctx.fill();
+      }
+      ctx.restore();
 }
 
               for (const f of fighters) {
