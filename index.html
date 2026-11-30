@@ -28,36 +28,6 @@
       gap: 15px;
       padding: 18px 2px 8px;
     }
-bg-aesthetic {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: #180207;
-  background-image:
-    /* 1. Light bottom tint (lets the red sunburst & glow show all the way down) */
-    linear-gradient(180deg, rgba(10, 1, 3, 0.25) 0%, transparent 18%, transparent 72%, rgba(12, 1, 4, 0.45) 100%),
-    /* 2. Dead-Center Crimson Outer Glow (50% 46.6%) */
-    radial-gradient(
-      circle at 50% 46.6%,
-      transparent 48.5vw,
-      rgba(255, 30, 86, 0.9) 49.3vw,
-      rgba(225, 29, 72, 0.52) 51.2vw,
-      rgba(159, 18, 57, 0.24) 54.5vw,
-      transparent 62vw
-    ),
-    /* 3. Top & Bottom RedMoon Crimson Stage Spotlights */
-    radial-gradient(ellipse 90% 24% at 50% 0%, rgba(225, 29, 72, 0.45) 0%, transparent 78%),
-    radial-gradient(ellipse 95% 26% at 50% 100%, rgba(225, 29, 72, 0.38) 0%, transparent 80%),
-    /* 4. Sharp Crimson & Black Championship Sunburst Beams (Full Height) */
-    repeating-conic-gradient(
-      from 0deg at 50% 46.6%,
-      rgba(255, 255, 255, 0.09) 0deg 4deg,
-      transparent 4deg 14deg
-    ),
-    /* 5. Deep Ruby-to-Crimson Base extending to the bottom edge */
-    radial-gradient(circle at 50% 46.6%, #5c061c 0%, #330310 62%, #180207 100%);
-}
   #top-bar {
     width: 100%;
     padding: 0 6px;
@@ -363,7 +333,7 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
           </div>
         </div>
       </div>
-      <div id="total-stream-votes-pill" style="position:absolute;left:1.5%;transform:transform:scale(0.8);transform-origin:left top;
+      <div id="total-stream-votes-pill" style="position:absolute;left:1.5%;transform:scale(0.8);transform-origin:left top;
 top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:1px 1px;font-size:3px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
 
       <div class="header-right">
@@ -843,34 +813,14 @@ function playDeploySweep() {
     osc.frequency.exponentialRampToValueAtTime(880, t + 0.55);
     gain.gain.setValueAtTime(0.01, t);
     gain.gain.linearRampToValueAtTime(0.24, t + 0.25);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.60);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.60);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(t);
-    osc.stop(t + 0.55);
+    osc.stop(t + 0.62);
   } catch (e) {}
 }
-function playShrinkSweep() {
-  try {
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    // Smooth rising frequency sweep (165Hz -> 660Hz) matching 00:05–00:07
-    osc.frequency.setValueAtTime(165, now);
-    osc.frequency.exponentialRampToValueAtTime(660, now + 1.15);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.25);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 1.2);
-  } catch (e) {}
-}
 
 function playStringFanArpeggio() {
   // Rapid sparkling harp/chime arpeggio matching 00:07–00:08 when strings fan out
@@ -1149,8 +1099,8 @@ function speakVoice(text) {
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(cleanText);
-      const voices = window.speechSynthesis.getVoices();
-      u.voice = voices.find(v => /Google|Natural|English/i.test(v.name) && /en/i.test(v.lang)) || voices;
+            const voices = window.speechSynthesis.getVoices();
+      u.voice = voices.find(v => /Google|Natural|English/i.test(v.name) && /en/i.test(v.lang)) || voices[0] || null;
       u.rate = 0.96;
       u.volume = 1.0;
       window.speechSynthesis.speak(u);
@@ -1490,7 +1440,7 @@ let W, H, CX, CY, ARENA_R;
 
 function resize() {
   const wrap = document.getElementById("arena-wrap");
-  const dpr = Math.max(window.devicePixelRatio || 1, 4);
+  const dpr = Math.max(window.devicePixelRatio || 1, 2);
   W = wrap.clientWidth;
   H = wrap.clientHeight;
   canvas.width = W * dpr;
@@ -1845,11 +1795,9 @@ function updateTopVoterBoard(voterName) {
 (function listenToTermux() {
   let activeWs = null;
   let reconnectTimer = null;
-  function updateDot(connected) {
-    const dot = document.getElementById("termux-dot");
-    if (!dot) return;
-    dot.style.background = connected ? "#22c55e" : "#ef4444";
-    dot.style.boxShadow = connected ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
+    function updateDot(connected) {
+    window._wsTermuxOk = connected;
+    if (typeof setTermuxConnected === "function") setTermuxConnected();
   }
   function connect() {
     clearTimeout(reconnectTimer);
@@ -2134,11 +2082,9 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
   }
 
 assignLineUpStringColors();
-    votes = {};
+  votes = {};
   lastVoterByCountry = {};
-          votes = {};
-        lastVoterByCountry = {};
-        window.recentVoteFeed = [];
+  window.recentVoteFeed = [];
         renderVoteUI();
   confettiParticles = [];
   eliminatedCountryObj = null;
@@ -2448,37 +2394,13 @@ function startShrinkToBattle() {
 
   window.shrinkingFlags = shrinkers;
   window.lastShrinkSlots = shrinkers;
+  window.shrinkElapsed = 0;
   gameState = "SHRINK_TO_PLAY";
   bannerText = "";
   bannerSub = "";
   if (typeof playShrinkSweep === "function") playShrinkSweep();
-
-  const startT = performance.now();
-  const dur = 1150;
-
-  function stepShrink(now) {
-    const t = Math.min(1, (now - startT) / dur);
-    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-    shrinkers.forEach(sh => {
-  sh.r = 38 - (38 - 12) * ease;
-  const curR = ARENA_R * (0.62 - (0.62 - 0.30) * ease);
-  sh.x = CX + Math.cos(sh.angle) * curR;
-  sh.y = CY + Math.sin(sh.angle) * curR;
-});
-
-
-    if (t < 1) {
-      requestAnimationFrame(stepShrink);
-    } else {
-      window.shrinkingFlags = null;
-      if (typeof playStringFanArpeggio === "function") playStringFanArpeggio();
-      launchBattle();
-    }
-  }
-
-  requestAnimationFrame(stepShrink);
 }
+
 
   
 
@@ -2893,7 +2815,7 @@ function updateBattle() {
 
       const speedMult = (Array.isArray(alive) && alive.length === 2) ? 1.75 : 1.0;
       const rawDt = (typeof window.gameDt === "number" && window.gameDt > 0) ? window.gameDt : 0.0166;
-      const dtScale = Math.min(rawDt, 0.033) * 60;
+      const dtScale = Math.min(rawDt, 0.033) * 62;
       f.x += f.vx * speedMult * dtScale;
       f.y += f.vy * speedMult * dtScale;
       const dx = f.x - CX;
@@ -2991,6 +2913,7 @@ if (typeof breakStringIntoPieces === "function") {
 if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
 
         enemy.eliminated = true;
+        if (typeof addBallShatter === "function") addBallShatter(enemy);
         const stillLeft = fighters.filter(x => !x.eliminated).length;
         if (stillLeft > 1) {
           eliminatedCountryObj = enemy.country;
@@ -3130,10 +3053,10 @@ function getHdFlagImage(country) {
   const img = new Image(160, 160);
   const host = "cdn.jsdelivr.net";
   const path = "/gh/lipis/flag-icons@7.3.2/flags/1x1/";
-  img.onerror = () => {
+    img.onerror = () => {
     if (!img._triedFallback) {
       img._triedFallback = true;
-      img.src = "https://flagcdn.com" + code + ".png";
+      img.src = `https://flagcdn.com{code}.png`;
     }
   };
   img.src = "https://" + host + path + code + ".svg";
@@ -3150,14 +3073,16 @@ function drawCircleFlag(country, x, y, r, borderCol) {
   const ringColor = borderCol || "#ffffff";
   ctx.save();
 
-  if (FLAG_STYLE === "NEON" || FLAG_STYLE === "PULSE_CORE") {
+
+    if ((FLAG_STYLE === "NEON" || FLAG_STYLE === "PULSE_CORE") && gameState !== "SHRINK_TO_PLAY") {
     ctx.shadowColor = ringColor;
     ctx.shadowBlur = r * 0.45;
-  } else if (FLAG_STYLE !== "ORIGINAL") {
+  } else if (FLAG_STYLE !== "ORIGINAL" && gameState !== "SHRINK_TO_PLAY") {
     ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
     ctx.shadowBlur = r * 0.25;
     ctx.shadowOffsetY = r * 0.1;
   }
+
 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -3228,8 +3153,11 @@ function drawCircleFlag(country, x, y, r, borderCol) {
     ctx.stroke();
 
     // Sleek outer glowing energy ring
-    ctx.shadowColor = ringColor;
-    ctx.shadowBlur = Math.max(6, r * 0.38);
+       // Sleek outer glowing energy ring
+    if (gameState !== "SHRINK_TO_PLAY") {
+      ctx.shadowColor = ringColor;
+      ctx.shadowBlur = Math.max(6, r * 0.38);
+    }
     ctx.beginPath();
     ctx.arc(x, y, r + Math.max(0.4, r * 0.015), 0, Math.PI * 2);
     ctx.lineWidth = Math.max(1.1, r * 0.052);
@@ -3388,7 +3316,7 @@ function draw() {
 
   ctx.fillStyle = "rgba(250, 204, 21, 0.50)";
   ctx.font = "900 13px Arial Black, sans-serif";
-  ctx.fillText("SUPER CHAT = WIN NEXT ROUND 👑", CX, CY + ARENA_R * 0.22);
+  ctx.fillText("SUPER CHAT = WIN NEXT ROUND 👑", CX, CY + ARENA_R * 0.30);
   ctx.restore();
 
 
@@ -3583,48 +3511,11 @@ function draw() {
           fCtx.fillRect(10, 10, 140, 140);
         }
 
-                        if (FLAG_STYLE === "COIN") {
-          const coinRim = fCtx.createRadialGradient(80, 80, 70 * 0.78, 80, 80, 70);
-          coinRim.addColorStop(0, "rgba(0, 0, 0, 0)");
-          coinRim.addColorStop(0.6, "rgba(255, 255, 255, 0.22)");
-          coinRim.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-          fCtx.fillStyle = coinRim;
-          fCtx.fillRect(10, 10, 140, 140);
-        } else if (FLAG_STYLE === "STUDIO") {
-          const studioGrad = fCtx.createLinearGradient(80, 10, 80, 150);
-          studioGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-          studioGrad.addColorStop(0.5, "rgba(0, 0, 0, 0)");
-          studioGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
-          fCtx.fillStyle = studioGrad;
-          fCtx.fillRect(10, 10, 140, 140);
-        } else if (FLAG_STYLE === "3D") {
-          const sphereShade = fCtx.createRadialGradient(
-            80 - 70 * 0.15, 80 - 70 * 0.2, 70 * 0.35,
-            80, 80 + 70 * 0.05, 70
-          );
-          sphereShade.addColorStop(0, "rgba(0, 0, 0, 0)");
-          sphereShade.addColorStop(0.68, "rgba(0, 0, 0, 0.12)");
-          sphereShade.addColorStop(0.9, "rgba(0, 0, 0, 0.45)");
-          sphereShade.addColorStop(1, "rgba(0, 0, 0, 0.78)");
-          fCtx.fillStyle = sphereShade;
-          fCtx.fillRect(10, 10, 140, 140);
-        }
-
         fCtx.restore();
 
-        fCtx.save();
-        if (FLAG_STYLE === "NEON") {
-          fCtx.shadowColor = neonCol;
-          fCtx.shadowBlur = 14;
-        }
-        fCtx.beginPath();
-        fCtx.arc(80, 80, 70, 0, Math.PI * 2);
-        fCtx.lineWidth = 5;
-        fCtx.strokeStyle = neonCol;
-        fCtx.stroke();
-        fCtx.restore();
         fCtx.save();
         if (FLAG_STYLE === "PULSE_CORE") {
+
           fCtx.beginPath();
           fCtx.arc(80, 80, 67.5, 0, Math.PI * 2);
           fCtx.lineWidth = 5;
@@ -3742,12 +3633,13 @@ flyCanvas.style.cssText = `
 
   // Animate each finalist BIG in center, then shrink & glide into its playing spot
     // Animate each finalist BIG in center, then rapidly shrink & place into its playing spot
-  if (window.finalWarSpotlight) {
+    if (window.finalWarSpotlight) {
     const sp = window.finalWarSpotlight;
     if (sp.movingToSlot) {
-      sp.x += (sp.targetX - sp.x) * 0.32;
-      sp.y += (sp.targetY - sp.y) * 0.32;
-      sp.scale += (0.85 - sp.scale) * 0.32;
+      const step = Math.min(1, (window.gameDt || 0.016) * 19);
+      sp.x += (sp.targetX - sp.x) * step;
+      sp.y += (sp.targetY - sp.y) * step;
+      sp.scale += (0.85 - sp.scale) * step;
     }
     ctx.save();
     const r = 14 * sp.scale;
@@ -3849,8 +3741,7 @@ ctx.restore();
       ctx.restore();
     }
     if (typeof drawAndStepFx === "function") drawAndStepFx();
-    if (!window._burstPieces) window._burstPieces = [];
-        if (!window._burstPieces) window._burstPieces = new Array();
+        if (!window._burstPieces) window._burstPieces = [];
     for (const f of fighters) {
       if (f.eliminated && !f._didBurst) {
         f._didBurst = true;
@@ -4045,9 +3936,9 @@ function loop(now) {
     requestAnimationFrame(loop);
     return;
   }
-  const rawDt = Math.min((now - lastTime) / 1000, 0.05);
-window.gameDt = window.gameDt ? (window.gameDt * 0.85 + rawDt * 0.15) : rawDt;
-const dt = window.gameDt;
+    const rawDt = Math.min((now - lastTime) / 1000, 0.033);
+  window.gameDt = rawDt;
+  const dt = rawDt;
   lastTime = now;
   try {
                   if (gameState === "INTRO") {
@@ -4103,7 +3994,7 @@ const dt = window.gameDt;
           }
         }
 
-        const allLandedTime = totalJumpers > 0 ? ((totalJumpers - 1) * stepGap + jumpDur) : 0.2;
+                const allLandedTime = totalJumpers > 0 ? ((totalJumpers - 1) * stepGap + jumpDur) : 0.2;
         if (window.revealJumpElapsed >= allLandedTime + 0.65) {
           window.revealJumpStarted = false;
           window.revealJumpElapsed = 0;
@@ -4112,6 +4003,27 @@ const dt = window.gameDt;
           const flyLayer = document.getElementById("fly-flags-layer");
           if (flyLayer) flyLayer.innerHTML = "";
           startShrinkToBattle();
+        }
+
+      } else if (gameState === "SHRINK_TO_PLAY") {
+        window.shrinkElapsed = (window.shrinkElapsed || 0) + dt;
+        const dur = 1.15;
+        const t = Math.min(1, window.shrinkElapsed / dur);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        if (window.shrinkingFlags) {
+          for (const sh of window.shrinkingFlags) {
+            sh.r = 38 - (38 - 12) * ease;
+            const curR = ARENA_R * (0.62 - (0.62 - 0.30) * ease);
+            sh.x = CX + Math.cos(sh.angle) * curR;
+            sh.y = CY + Math.sin(sh.angle) * curR;
+          }
+        }
+
+        if (t >= 1) {
+          window.shrinkingFlags = null;
+          if (typeof playStringFanArpeggio === "function") playStringFanArpeggio();
+          launchBattle();
         }
 
       } else if (gameState === "DEPLOY") {
@@ -4221,9 +4133,13 @@ function toggleGamePause() {
   }
 }
 
-function setTermuxConnected(connected) {
+window._wsTermuxOk = false;
+window._httpTermuxOk = false;
+
+function setTermuxConnected() {
   const dot = document.getElementById("termux-dot");
   if (!dot) return;
+  const connected = Boolean(window._wsTermuxOk || window._httpTermuxOk);
   dot.style.background = connected ? "#22c55e" : "#ef4444";
   dot.style.boxShadow = connected ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
 }
@@ -4232,10 +4148,11 @@ function setTermuxConnected(connected) {
 setInterval(async () => {
   try {
     const res = await fetch("http://localhost:7700/votes", { cache: "no-store" });
-    setTermuxConnected(res.ok);
+    window._httpTermuxOk = res.ok;
   } catch (e) {
-    setTermuxConnected(false);
+    window._httpTermuxOk = false;
   }
+  setTermuxConnected();
 }, 2000);
 </script>
 <script>
