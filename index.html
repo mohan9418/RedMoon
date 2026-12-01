@@ -1600,10 +1600,7 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
 }
 
   votes[country.name] = (votes[country.name] || 0) + 1;
-  const totalAllVotes = Object.values(votes).reduce((a, b) => a + b, 0);
-  if (totalAllVotes > 0 && totalAllVotes % 10 === 0) {
-    window.arenaGoldPulseUntil = Date.now() + 900;
-  }
+  
   lastVoterByCountry[country.name] = user || "Viewer";
 
   window.recentVoteFeed.unshift({
@@ -1616,6 +1613,10 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
   }
   renderVoteUI();
   updateTopVoterBoard(user || "Viewer");
+    if ((window.totalStreamVotes || 0) > 0 && window.totalStreamVotes % 10 === 0) {
+    window.arenaGoldPulseUntil = Date.now() + 900;
+  }
+
 }
 
 
@@ -3343,9 +3344,10 @@ function draw() {
   ctx.font = "900 22px Arial Black, sans-serif";
   ctx.fillText("@RedMoon", CX, CY);
 
-  ctx.fillStyle = "rgba(250, 204, 21, 0.50)";
-  ctx.font = "900 13px Arial Black, sans-serif";
-  ctx.fillText("SUPER CHAT = WIN NEXT ROUND 👑", CX, CY + ARENA_R * 0.30);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+  ctx.font = "900 12px Arial Black, sans-serif";
+  ctx.fillText("$1–SUPER CHAT = WIN ROUND", CX, CY + ARENA_R * 0.24);
+  ctx.fillText("$3–SUPER CHAT = GRAND CHAMP 👑", CX, CY + ARENA_R * 0.30);
   ctx.restore();
 
 
@@ -4196,6 +4198,199 @@ function lockBgToWheel() {
 window.addEventListener('load', lockBgToWheel);
 window.addEventListener('resize', lockBgToWheel);
 setTimeout(lockBgToWheel, 300);
+</script>
+<style>
+  #sub-alert-banner {
+    position: fixed;
+    top: 138px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.7);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.96), rgba(15, 23, 42, 0.96));
+    border: 2px solid #4ade80;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.7);
+    border-radius: 999px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+  #sub-alert-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .sub-badge {
+    background: #facc15;
+    color: #000;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  #sub-alert-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 4px #000;
+  }
+</style>
+
+<div id="sub-alert-banner">
+  <span class="sub-badge">NEW SUB ❤️</span>
+  <span id="sub-alert-name">Viewer</span>
+</div>
+
+<script>
+  const SE_JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjaXRhZGVsIiwiZXhwIjoxODExNjYzNzIzLCJqdGkiOiJjZWY5MTQyYS1jNmYxLTQ4ZDUtOTlkNy05ZjVjNmQ2Zjk5NTUiLCJjaGFubmVsIjoiNmIwZTdkNmJhY2E4Y2JjZjI1NTJlYzAxIiwicm9sZSI6Im93bmVyIiwiYXV0aFRva2VuIjoiTkNUT1Q0VGU1RGxjeVJxTHF2RndKWnJKREJOTEZxeElBMkRNMnVveTV0Zkd6YmE4IiwidXNlciI6IjZiMGU3ZDZiYWNhOGNiY2YyNTUyZWMwMCIsInVzZXJfaWQiOiIyOGUwNjg2NC1hMGVjLTQ3MmEtOWIzYy05OWJhYTY0ZjNkNTIiLCJ1c2VyX3JvbGUiOiJjcmVhdG9yIiwicHJvdmlkZXIiOiJ5b3V0dWJlIiwicHJvdmlkZXJfaWQiOiJVQ0t1enlPTkdSUXRrb3I1cFpBTFFEaVEiLCJjaGFubmVsX2lkIjoiZjg3ZWNiMDAtOTAwZS00MTQ2LTlkNDgtMGEyZmUzMjQzNjdkIiwiY3JlYXRvcl9pZCI6IjBjMzk5ZGZhLWQyZDAtNGQ1MC05ZDEzLWFkMGIxMzFkYTRkMyJ9.IN9kQBIBBWEbaituV5AaBVNA-8HApbD5G5gJh00oLFM";
+  const subAlertQueue = [];
+  let subAlertShowing = false;
+  window.grandChampSuperQueue = window.grandChampSuperQueue || [];
+
+  // Crowns a country as Grand Champion
+  function awardGrandChampionNow(countryObj, donorName = "VIP") {
+    if (!countryObj) return;
+    champWins[countryObj.name] = (champWins[countryObj.name] || 0) + 1;
+    renderTopBars();
+    window.finalWarChampion = countryObj;
+    reigningChampion = countryObj;
+    showSubscriberPopup(`${donorName} → ${countryObj.name}`, "GRAND CHAMPION 👑", false);
+    gameState = "GRAND_CHAMP";
+    triggerGrandChampion();
+  }
+
+  // Safely process queued $3+ Super Chats between rounds so 2 donors never overwrite each other
+  const _origPrepareNextRound = prepareNextRound;
+  prepareNextRound = function() {
+    if (window.grandChampSuperQueue && window.grandChampSuperQueue.length > 0) {
+      const nextGc = window.grandChampSuperQueue.shift();
+      awardGrandChampionNow(nextGc.country, nextGc.donor);
+      return;
+    }
+    return _origPrepareNextRound.apply(this, arguments);
+  };
+
+  // Owner/Mod Chat Access: ONLY "[Country] grand win" triggers Grand Champion immediately
+  const _origRegisterVote = registerVote;
+  registerVote = function(user, message, isSuperChat = false, isOwnerOrMod = false) {
+    const raw = String(message || "").trim();
+    const gcMatch = raw.match(/^(.+?)\s+grand\s+win$/i);
+    if (gcMatch && isOwnerOrMod) {
+      const gcCountry = parseVote(gcMatch[1]);
+      if (gcCountry) {
+        awardGrandChampionNow(gcCountry, user || "RedMoon");
+        return;
+      }
+    }
+    return _origRegisterVote.apply(this, arguments);
+  };
+
+  function showSubscriberPopup(username, badgeText = "NEW SUB ❤️", announce = true) {
+    const cleanName = String(username || "Viewer").trim();
+    if (!cleanName) return;
+    subAlertQueue.push({ name: cleanName, badge: badgeText, announce });
+    processSubAlertQueue();
+  }
+
+  function processSubAlertQueue() {
+    if (subAlertShowing || subAlertQueue.length === 0) return;
+
+    if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+      setTimeout(processSubAlertQueue, 800);
+      return;
+    }
+
+    subAlertShowing = true;
+    const item = subAlertQueue.shift();
+    const banner = document.getElementById("sub-alert-banner");
+    const nameEl = document.getElementById("sub-alert-name");
+    const badgeEl = banner ? banner.querySelector(".sub-badge") : null;
+
+    if (banner && nameEl) {
+      if (badgeEl) badgeEl.textContent = item.badge;
+      nameEl.textContent = item.name;
+      banner.classList.add("show");
+      if (typeof playTone === "function") playTone(880, 0.18, "triangle", 0.25);
+      if (item.announce && typeof speakVoice === "function") {
+        speakVoice(`Thank you for subscribing, ${item.name}!`);
+      }
+    }
+
+    setTimeout(() => {
+      if (banner) banner.classList.remove("show");
+      setTimeout(() => {
+        subAlertShowing = false;
+        processSubAlertQueue();
+      }, 400);
+    }, 3800);
+  }
+
+  (function connectStreamElementsNative() {
+    if (!SE_JWT_TOKEN) return;
+    let pingTimer = null;
+    const seHost = ["real", "://streamelements.com"].join("");
+    const seUrl = ["wss:", "", seHost, "socket.io", "?EIO=3&transport=websocket"].join("/");
+
+    function connect() {
+      const ws = new WebSocket(seUrl);
+      ws.onopen = () => console.log("StreamElements Socket Open");
+
+      ws.onmessage = (e) => {
+        const msg = String(e.data || "");
+        if (msg.startsWith("0")) {
+          ws.send("40");
+          ws.send('42["authenticate",{"method":"jwt","token":"' + SE_JWT_TOKEN + '"}]');
+          clearInterval(pingTimer);
+          pingTimer = setInterval(() => {
+            if (ws.readyState === 1) ws.send("2");
+          }, 20000);
+        } else if (msg.startsWith("42")) {
+          try {
+            const parsed = JSON.parse(msg.slice(2));
+            const eventName = parsed[0];
+            const ev = parsed[1];
+            if (eventName === "authenticated") {
+              console.log("StreamElements Authenticated!");
+            } else if (eventName === "event" && ev && ev.data) {
+              if (ev.type === "subscriber") {
+                showSubscriberPopup(ev.data.username, "NEW SUB ❤️", true);
+              } else if (ev.type === "superchat") {
+                const donor = ev.data.username || "VIP";
+                const chatMsg = ev.data.message || "";
+                const amt = Number(ev.data.amount || 0);
+                const curr = String(ev.data.currency || "USD").toUpperCase();
+                const isGrandTier = (curr === "INR") ? (amt >= 250) : (amt >= 3);
+                const targetCountry = parseVote(chatMsg);
+
+                if (isGrandTier && targetCountry) {
+                  window.grandChampSuperQueue.push({
+                    country: targetCountry,
+                    donor: `${donor} (${amt} ${curr})`
+                  });
+                  showSubscriberPopup(`${donor} → ${targetCountry.name}`, "GC QUEUED 👑", false);
+                } else {
+                  showSubscriberPopup(`${donor} (${amt} ${curr})`, "WIN NEXT ROUND 👑", false);
+                  if (chatMsg && typeof registerVote === "function") {
+                    registerVote(donor, chatMsg, true, false);
+                  }
+                }
+              }
+            }
+          } catch (err) {}
+        }
+      };
+
+      ws.onclose = () => {
+        clearInterval(pingTimer);
+        setTimeout(connect, 3000);
+      };
+    }
+
+    connect();
+  })();
 </script>
 </body>
 </html>
