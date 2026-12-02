@@ -364,6 +364,10 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
       </div>
       <div id="total-stream-votes-pill" style="position:absolute;left:1.5%;transform:scale(0.8);transform-origin:left top;
 top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:1px 1px;font-size:3px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
+<div id="total-stream-likes-pill" style="position:absolute;right:4%;transform:scale(0.8);transform-origin:right top;top:28px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(244,63,94,0.45);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:900;color:#ffe4e6;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(244,63,94,0.25);pointer-events:none;z-index:25;">
+  ❤️ LIKES: <span id="total-stream-likes-num" style="color:#fb7185;">0</span>
+</div>
+
 
       <div class="header-right">
 
@@ -395,6 +399,44 @@ top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42
       <div class="hof-sub">GRAND CHAMPION TITLES</div>
       <div class="hof-box" id="hof-list"></div>
     </div>
+    <canvas id="sc-confetti-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:49;display:none;"></canvas>
+           <style>
+      @keyframes scRedBlackPulse {
+        0%, 100% { box-shadow: 0 0 28px #ff002b, 0 0 55px rgba(220, 38, 38, 0.75), inset 0 0 24px rgba(255, 0, 43, 0.55); border-color: #ff1e42; }
+        50% { box-shadow: 0 0 45px #ff002b, 0 0 85px rgba(255, 0, 43, 0.95), inset 0 0 38px rgba(255, 40, 70, 0.85); border-color: #ffffff; }
+      }
+      @keyframes scShineSweep {
+        0% { transform: translateX(-140%) skewX(-22deg); }
+        100% { transform: translateX(240%) skewX(-22deg); }
+      }
+      #sc-arena-banner.sc-active {
+        animation: scRedBlackPulse 0.85s infinite ease-in-out;
+      }
+      #sc-arena-banner.sc-active::after {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 45%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+        animation: scShineSweep 1.3s infinite ease-in-out;
+        pointer-events: none;
+      }
+    </style>
+
+    <div id="sc-arena-banner" style="position:absolute;inset:0;margin:auto;width:92%;height:fit-content;max-width:380px;overflow:hidden;background:radial-gradient(circle at 50% 25%, #991b1b 0%, #2b0408 55%, #050505 100%);border:3.5px solid #ff1e42;border-radius:22px;padding:18px 14px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;pointer-events:none;transform:scale(0.6);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1);">
+      <div style="background:linear-gradient(90deg,#000000,#dc2626,#000000);border:1.5px solid #ff4d6d;color:#ffffff;font-size:13px;font-weight:900;padding:4px 16px;border-radius:999px;letter-spacing:1.5px;margin-bottom:8px;text-shadow:0 0 8px #ff002b;">
+        🔥 SUPER CHAT 🔥
+      </div>
+     <div id="sc-banner-amount" style="width:100%;font-size:48px;font-weight:900;color:#fde047;line-height:1.05;letter-spacing:0.5px;text-shadow:0 0 18px rgba(250,204,21,0.95), 0 3px 0 #000000, -1.5px -1.5px 0 #000000, 1.5px -1.5px 0 #000000, -1.5px 1.5px 0 #000000, 1.5px 1.5px 0 #000000;">
+      </div>
+      <div id="sc-banner-name" style="width:100%;font-size:28px;font-weight:900;color:#ffffff;line-height:1.15;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 12px rgba(255,0,43,0.9), 0 3px 6px #000000;">
+        Viewer
+      </div>
+      <div id="sc-banner-msg" style="width:96%;font-size:18px;font-weight:900;color:#ffe4e6;background:rgba(0,0,0,0.78);border:1.5px solid #dc2626;border-radius:10px;padding:8px 12px;margin-top:10px;word-break:break-word;line-height:1.25;box-shadow:inset 0 0 12px rgba(220,38,38,0.45);">
+        INDIA
+      </div>
+    </div>
+
+
   </div>
 
   <div id="bottom-panel">
@@ -1111,6 +1153,7 @@ function playWinnerSlideSound() {
 
 
 function speakVoice(text) {
+  if (window._scVoiceLock) return;
   if (!text) return;
   const cleanText = String(text).trim();
   if (!cleanText) return;
@@ -1820,12 +1863,22 @@ function updateTopVoterBoard(voterName) {
   }
 }
 
-
+let lastKnownLikes = null;
+function updateLiveLikes(newLikeCount) {
+  const count = Number(newLikeCount);
+  if (isNaN(count) || count < 0) return;
+  const el = document.getElementById("total-stream-likes-num");
+  if (el) el.textContent = count.toLocaleString();
+  if (lastKnownLikes !== null && count > lastKnownLikes) {
+    window.arenaRedPulseUntil = Date.now() + 900;
+  }
+  lastKnownLikes = count;
+}
 
 (function listenToTermux() {
   let activeWs = null;
   let reconnectTimer = null;
-    function updateDot(connected) {
+  function updateDot(connected) {
     window._wsTermuxOk = connected;
     if (typeof setTermuxConnected === "function") setTermuxConnected();
   }
@@ -1838,10 +1891,13 @@ function updateTopVoterBoard(voterName) {
       ws.onopen = () => {
         if (activeWs === ws) updateDot(true);
       };
-            ws.onmessage = (e) => {
+      ws.onmessage = (e) => {
         if (activeWs === ws) updateDot(true);
         try {
           const data = JSON.parse(e.data);
+          if (typeof data.likes !== "undefined") {
+            updateLiveLikes(data.likes);
+          }
           const user = data.user || "Viewer";
           const text = data.message || "";
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
@@ -1853,6 +1909,8 @@ function updateTopVoterBoard(voterName) {
           }
         }
       };
+
+
 
       ws.onclose = () => {
         if (activeWs === ws) {
@@ -3321,16 +3379,33 @@ function drawAndStepFx() {
 function draw() {
   ctx.clearRect(0, 0, W, H);
         ctx.save();
-  ctx.beginPath();
-  ctx.arc(CX, CY, ARENA_R, 0, Math.PI * 2);
-      const goldLeft = Math.max(0, (window.arenaGoldPulseUntil || 0) - Date.now());
-    const pulse = goldLeft / 900;
-    ctx.strokeStyle = pulse > 0 ? "#fef08a" : "#e0f2fe";
-    ctx.lineWidth = pulse > 0 ? 3 + Math.sin(pulse * Math.PI) * 3.5 : 3;
-    ctx.shadowColor = pulse > 0 ? "#facc15" : "#38bdf8";
-    ctx.shadowBlur = pulse > 0 ? 20 + Math.sin(pulse * Math.PI) * 28 : 20;
-  ctx.stroke();
-  ctx.restore();
+ctx.beginPath();
+ctx.arc(CX, CY, ARENA_R, 0, Math.PI * 2);
+
+const goldLeft = Math.max(0, (window.arenaGoldPulseUntil || 0) - Date.now());
+const redLeft = Math.max(0, (window.arenaRedPulseUntil || 0) - Date.now());
+
+if (redLeft > 0) {
+  const pulse = redLeft / 900;
+  ctx.strokeStyle = "#ff0000";
+  ctx.lineWidth = 3 + Math.sin(pulse * Math.PI) * 3.5;
+  ctx.shadowColor = "#ff0000";
+  ctx.shadowBlur = 20 + Math.sin(pulse * Math.PI) * 28;
+} else if (goldLeft > 0) {
+  const pulse = goldLeft / 900;
+  ctx.strokeStyle = "#fef08a";
+  ctx.lineWidth = 3 + Math.sin(pulse * Math.PI) * 3.5;
+  ctx.shadowColor = "#facc15";
+  ctx.shadowBlur = 20 + Math.sin(pulse * Math.PI) * 28;
+} else {
+  ctx.strokeStyle = "#e0f2fe";
+  ctx.lineWidth = 3;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 20;
+}
+
+ctx.stroke();
+ctx.restore();
 
 
 
@@ -4287,6 +4362,224 @@ setTimeout(lockBgToWheel, 300);
     }
     return _origRegisterVote.apply(this, arguments);
   };
+window._scPauseQueue = [];
+window._scPauseActive = false;
+
+function formatAnyCurrency(amount, currencyCode) {
+  const num = Number(amount || 0);
+  const code = String(currencyCode || "").toUpperCase().trim();
+  if (!code) return String(amount || "SUPER CHAT");
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: num % 1 === 0 ? 0 : 2
+    }).format(num);
+  } catch (e) {
+    return `${num} ${code}`;
+  }
+}
+
+function triggerSuperChatPause(donorName, amount, currencyCode, messageText) {
+  const formattedAmt = typeof amount === "number"
+    ? formatAnyCurrency(amount, currencyCode)
+    : String(amount || "SUPER CHAT").trim();
+
+  window._scPauseQueue.push({
+    name: String(donorName || "VIP").trim(),
+    amountText: formattedAmt,
+    msg: String(messageText || "").trim()
+  });
+  processSuperChatPause();
+}
+
+function launchSuperChatConfetti(durationMs) {
+  const cvs = document.getElementById("sc-confetti-canvas");
+  if (!cvs) return;
+  const ctx2 = cvs.getContext("2d");
+  cvs.width = cvs.offsetWidth || 360;
+  cvs.height = cvs.offsetHeight || 360;
+  cvs.style.display = "block";
+  
+  const colors = ["#fde047", "#facc15", "#ff0055", "#38bdf8", "#4ade80", "#ffffff", "#fb923c"];
+  const pieces = Array.from({ length: 85 }, () => ({
+    x: cvs.width * 0.5 + (Math.random() - 0.5) * 60,
+    y: cvs.height * 0.45,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 10 - 3,
+    size: Math.random() * 7 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25
+  }));
+  
+  const endAt = Date.now() + durationMs;
+  
+  function frame() {
+    if (Date.now() > endAt) {
+      ctx2.clearRect(0, 0, cvs.width, cvs.height);
+      cvs.style.display = "none";
+      return;
+    }
+    ctx2.clearRect(0, 0, cvs.width, cvs.height);
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28; // gravity
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+      ctx2.save();
+      ctx2.translate(p.x, p.y);
+      ctx2.rotate(p.rot);
+      ctx2.fillStyle = p.color;
+      ctx2.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx2.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function playSuperChatCelebrationSound() {
+  // Full 2.0-second stadium fanfare + bass drop + sparkle chimes
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ac = new AudioCtx();
+    const now = ac.currentTime;
+
+    // 1. Epic 2-second brass/synth fanfare progression (C5 -> E5 -> G5 -> C6 sustained)
+    const fanfare = [
+      { f: 523.25, t: 0.00, d: 0.25 },
+      { f: 659.25, t: 0.22, d: 0.25 },
+      { f: 783.99, t: 0.44, d: 0.28 },
+      { f: 1046.50, t: 0.70, d: 1.25 },
+      { f: 1318.51, t: 0.75, d: 1.20 }
+    ];
+
+    fanfare.forEach(n => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, now + n.t);
+
+      gain.gain.setValueAtTime(0.001, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + n.t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.05);
+    });
+
+    // 2. Deep celebration bass punch at 0.7s
+    const bass = ac.createOscillator();
+    const bassGain = ac.createGain();
+    bass.type = "sine";
+    bass.frequency.setValueAtTime(130.81, now + 0.70);
+    bass.frequency.exponentialRampToValueAtTime(55, now + 1.85);
+    bassGain.gain.setValueAtTime(0.32, now + 0.70);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.95);
+    bass.connect(bassGain);
+    bassGain.connect(ac.destination);
+    bass.start(now + 0.70);
+    bass.stop(now + 2.0);
+  } catch (e) {}
+}
+
+function processSuperChatPause() {
+  if (window._scPauseActive || window._scPauseQueue.length === 0) return;
+  window._scPauseActive = true;
+
+  const item = window._scPauseQueue.shift();
+
+  // 1. Pause game & lock normal game voice
+  window.isGamePaused = true;
+  window._scVoiceLock = true;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  // 2. Show Red & Black Overload Banner + Red Ring Flash + Confetti
+  const banner = document.getElementById("sc-arena-banner");
+  const amtEl = document.getElementById("sc-banner-amount");
+  const nameEl = document.getElementById("sc-banner-name");
+  const msgEl = document.getElementById("sc-banner-msg");
+
+  if (banner && amtEl && nameEl && msgEl) {
+    amtEl.textContent = item.amountText;
+    nameEl.textContent = item.name;
+    msgEl.textContent = item.msg;
+    msgEl.style.display = item.msg ? "block" : "none";
+    banner.style.display = "flex";
+    banner.classList.add("sc-active");
+    banner.style.transform = "scale(0.6)";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { banner.style.transform = "scale(1)"; });
+    });
+  }
+
+  window.arenaRedPulseUntil = Date.now() + 4500;
+  launchSuperChatConfetti(4200);
+  playSuperChatCelebrationSound();
+
+  // Helper to close banner FIRST, then run next queued Super Chat or resume game
+  let resumed = false;
+  function resumeAfterVoice() {
+    if (resumed) return;
+    resumed = true;
+    setTimeout(() => {
+      if (banner) {
+        banner.classList.remove("sc-active");
+        banner.style.transform = "scale(0.6)";
+      }
+      setTimeout(() => {
+        if (banner && window._scPauseQueue.length === 0) {
+          banner.style.display = "none";
+        }
+        window._scPauseActive = false;
+        if (window._scPauseQueue.length > 0) {
+          processSuperChatPause();
+        } else {
+          window._scVoiceLock = false;
+          window.isGamePaused = false;
+        }
+      }, 240);
+    }, 500);
+  }
+
+  // 3. Wait 2.0s for celebration sound to finish, then speak ONLY "Thank you so much!"
+  setTimeout(() => {
+    const phrase = "Thank you so much!";
+    if (typeof speakVoice === "function") {
+      window._scVoiceLock = false;
+      speakVoice(phrase);
+      window._scVoiceLock = true;
+    }
+
+    if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+      setTimeout(resumeAfterVoice, 1400);
+    } else if ("speechSynthesis" in window) {
+      const checkDone = setInterval(() => {
+        if (!window.speechSynthesis.speaking) {
+          clearInterval(checkDone);
+          resumeAfterVoice();
+        }
+      }, 100);
+      setTimeout(() => { clearInterval(checkDone); resumeAfterVoice(); }, 2500);
+    } else {
+      setTimeout(resumeAfterVoice, 1400);
+    }
+  }, 2000);
+}
+
+
 
   function showSubscriberPopup(username, badgeText = "NEW SUB ❤️", announce = true) {
     const cleanName = String(username || "Viewer").trim();
@@ -4362,6 +4655,7 @@ setTimeout(lockBgToWheel, 300);
                 const chatMsg = ev.data.message || "";
                 const amt = Number(ev.data.amount || 0);
                 const curr = String(ev.data.currency || "USD").toUpperCase();
+          triggerSuperChatPause(donor, amt, curr, chatMsg);
                 const isGrandTier = (curr === "INR") ? (amt >= 250) : (amt >= 3);
                 const targetCountry = parseVote(chatMsg);
 
