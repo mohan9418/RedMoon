@@ -1865,8 +1865,9 @@ function updateTopVoterBoard(voterName) {
 
 let lastKnownLikes = null;
 function updateLiveLikes(newLikeCount) {
-  const count = Number(newLikeCount);
-  if (isNaN(count) || count < 0) return;
+  const clean = String(newLikeCount ?? "").replace(/[^0-9]/g, "");
+  if (!clean) return;
+  const count = Number(clean);
   const el = document.getElementById("total-stream-likes-num");
   if (el) el.textContent = count.toLocaleString();
   if (lastKnownLikes !== null && count > lastKnownLikes) {
@@ -1888,18 +1889,15 @@ function updateLiveLikes(newLikeCount) {
     try {
       const ws = new WebSocket("ws://127.0.0.1:8765");
       activeWs = ws;
-      ws.onopen = () => {
-        if (activeWs === ws) updateDot(true);
-      };
+      ws.onopen = () => { if (activeWs === ws) updateDot(true); };
       ws.onmessage = (e) => {
         if (activeWs === ws) updateDot(true);
         try {
           const data = JSON.parse(e.data);
-          if (typeof data.likes !== "undefined") {
-            updateLiveLikes(data.likes);
-          }
-          const user = data.user || "Viewer";
-          const text = data.message || "";
+          const likeVal = data.likes ?? data.likeCount ?? data.like_count ?? (data.type === "like" ? data.count : undefined);
+          if (typeof likeVal !== "undefined") updateLiveLikes(likeVal);
+          const user = data.user || data.author || data.name || "Viewer";
+          const text = data.message || data.text || data.msg || "";
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
           const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
           if (text) registerVote(user, text, isSuper, isMod);
@@ -2337,8 +2335,8 @@ function startFinalWarSequence(finalPool) {
           const neonCol = NEON_PALETTE[idx % NEON_PALETTE.length];
     const centerA = (idx / count) * Math.PI * 2 + Math.PI * 0.65;
     const span = (Math.PI * 2) / count;
-    const startA = centerA - span * 0.41;
-    const endA = centerA + span * 0.41;
+    const startA = centerA - span * 0.485;
+    const endA = centerA + span * 0.485;
     const spawnR = ARENA_R * 0.32;
     const targetX = CX + Math.cos(centerA) * spawnR;
     const targetY = CY + Math.sin(centerA) * spawnR;
@@ -3994,7 +3992,7 @@ ctx.restore();
     alpha = 1.0;
   }
 
-  if (elapsed <= 5.50) {
+  if (elapsed <= 5.50 || skipSlotGlide) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(CX, CY + 6);
