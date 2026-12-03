@@ -1896,11 +1896,34 @@ function updateLiveLikes(newLikeCount) {
           const data = JSON.parse(e.data);
           const likeVal = data.likes ?? data.likeCount ?? data.like_count ?? (data.type === "like" ? data.count : undefined);
           if (typeof likeVal !== "undefined") updateLiveLikes(likeVal);
-          const user = data.user || data.author || data.name || "Viewer";
+                    const user = data.user || data.author || data.name || "Viewer";
           const text = data.message || data.text || data.msg || "";
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
           const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
-          if (text) registerVote(user, text, isSuper, isMod);
+
+          if (isSuper) {
+            const amt = Number(data.amount || 0);
+            const curr = String(data.currency || "USD").toUpperCase();
+            if (typeof triggerSuperChatPause === "function") {
+              triggerSuperChatPause(user, amt || 1, curr, text);
+            }
+            const usdVal = convertToUSD(amt, curr, data.amountString || "");
+            const gcCount = usdVal >= 2.85 ? 10 : (usdVal >= 0.85 ? 3 : 0);
+            const targetCountry = parseVote(text);
+                        if (gcCount > 0 && targetCountry) {
+              window.grandChampSuperQueue.push({
+                country: targetCountry,
+                donor: `${user} (${formatAnyCurrency(amt, curr)})`,
+                titles: gcCount
+              });
+              showSubscriberPopup(`${user} → ${targetCountry.name}`, `${gcCount}X GRAND CHAMP 👑`, false);
+            } else if (text) {
+              registerVote(user, text, true, isMod);
+            }
+          } else if (text) {
+            registerVote(user, text, false, isMod);
+          }
+
         } catch (err) {
           if (typeof e.data === "string" && e.data.trim()) {
             registerVote("Viewer", e.data.trim(), false, false);
@@ -3081,6 +3104,32 @@ gameState = "ROUND_END";
     }, 3000);
   }
 }
+const USD_RATES = {
+  USD: 1, EUR: 1.08, GBP: 1.27, CAD: 0.72, AUD: 0.65, NZD: 0.60, CHF: 1.13, SGD: 0.74,
+  INR: 0.0118, AED: 0.272, SAR: 0.266, QAR: 0.274, KWD: 3.25, BHD: 2.65, OMR: 2.60,
+  JPY: 0.0067, KRW: 0.00072, CNY: 0.14, HKD: 0.128, TWD: 0.031,
+  PHP: 0.0175, IDR: 0.000063, MYR: 0.225, THB: 0.029, VND: 0.000039,
+  BRL: 0.175, MXN: 0.050, ARS: 0.00095, CLP: 0.00105, COP: 0.00023, PEN: 0.265,
+  TRY: 0.029, RUB: 0.010, PLN: 0.25, SEK: 0.095, NOK: 0.092, DKK: 0.145, ZAR: 0.056, NGN: 0.00062
+};
+
+function convertToUSD(amount, currencyCode, amountString = "") {
+  const num = Number(amount) || parseFloat(String(amountString).replace(/[^0-9.]/g, "")) || 0;
+  let code = String(currencyCode || "").toUpperCase().trim();
+  if (!code && amountString) {
+    if (amountString.includes("₹")) code = "INR";
+    else if (amountString.includes("€")) code = "EUR";
+    else if (amountString.includes("£")) code = "GBP";
+    else if (amountString.includes("¥")) code = "JPY";
+    else if (amountString.includes("₩")) code = "KRW";
+    else if (amountString.includes("₱")) code = "PHP";
+    else if (amountString.includes("R$")) code = "BRL";
+    else if (amountString.includes("₺")) code = "TRY";
+    else if (amountString.includes("₽")) code = "RUB";
+    else code = "USD";
+  }
+  return num * (USD_RATES[code] ?? 1);
+}
 
 function triggerGrandChampion() {
   const sorted = Object.entries(champWins).sort((a, b) => b[1] - a[1]);
@@ -3413,14 +3462,17 @@ ctx.restore();
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+  ctx.font = "900 12px Arial Black, sans-serif";
+  ctx.fillText("LIKE ❤️ = BOOST COUNTRY", CX, CY - ARENA_R * 0.76);
   ctx.fillStyle = "rgba(255,255,255,0.18)";
   ctx.font = "900 22px Arial Black, sans-serif";
   ctx.fillText("@RedMoon", CX, CY);
 
     ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
-  ctx.font = "900 12px Arial Black, sans-serif";
-  ctx.fillText("$1–SUPER CHAT = WIN ROUND", CX, CY + ARENA_R * 0.24);
-  ctx.fillText("$3–SUPER CHAT = GRAND CHAMP 👑", CX, CY + ARENA_R * 0.30);
+  ctx.font = "900 10px Arial Black, sans-serif";
+  ctx.fillText("$1–SUPER CHAT = 3 GRAND CHAMP TITLE🏆 ", CX, CY + ARENA_R * 0.24);
+  ctx.fillText("$3–SUPER CHAT = 10 GRAND CHAMP TITLE👑", CX, CY + ARENA_R * 0.30);
   ctx.restore();
 
 
@@ -4324,10 +4376,11 @@ setTimeout(lockBgToWheel, 300);
   window.grandChampSuperQueue = window.grandChampSuperQueue || [];
 
   // Crowns a country as Grand Champion
-  function awardGrandChampionNow(countryObj, donorName = "VIP") {
+    function awardGrandChampionNow(countryObj, donorName = "VIP", bonusTitles = 1) {
     if (!countryObj) return;
     champWins[countryObj.name] = (champWins[countryObj.name] || 0) + 1;
     renderTopBars();
+    if (bonusTitles > 1) hallOfFame[countryObj.name] = (hallOfFame[countryObj.name] || 0) + (bonusTitles - 1);
     window.finalWarChampion = countryObj;
     reigningChampion = countryObj;
     showSubscriberPopup(`${donorName} → ${countryObj.name}`, "GRAND CHAMPION 👑", false);
@@ -4340,21 +4393,22 @@ setTimeout(lockBgToWheel, 300);
   prepareNextRound = function() {
     if (window.grandChampSuperQueue && window.grandChampSuperQueue.length > 0) {
       const nextGc = window.grandChampSuperQueue.shift();
-      awardGrandChampionNow(nextGc.country, nextGc.donor);
+      awardGrandChampionNow(nextGc.country, nextGc.donor, nextGc.titles || 1);
       return;
     }
     return _origPrepareNextRound.apply(this, arguments);
   };
 
-  // Owner/Mod Chat Access: ONLY "[Country] grand win" triggers Grand Champion immediately
+  // Owner/Mod Chat Access: "[Country] grand win" or "[Country] 5 grand win" triggers Grand Champion immediately
   const _origRegisterVote = registerVote;
   registerVote = function(user, message, isSuperChat = false, isOwnerOrMod = false) {
     const raw = String(message || "").trim();
-    const gcMatch = raw.match(/^(.+?)\s+grand\s+win$/i);
+    const gcMatch = raw.match(/^(.+?)(?:\s+(\d+))?\s+grand\s+win$/i);
     if (gcMatch && isOwnerOrMod) {
       const gcCountry = parseVote(gcMatch[1]);
+      const count = Math.max(1, parseInt(gcMatch[2] || "1", 10));
       if (gcCountry) {
-        awardGrandChampionNow(gcCountry, user || "RedMoon");
+        awardGrandChampionNow(gcCountry, user || "RedMoon", count);
         return;
       }
     }
@@ -4547,6 +4601,10 @@ function processSuperChatPause() {
         } else {
           window._scVoiceLock = false;
           window.isGamePaused = false;
+          if (window.grandChampSuperQueue && window.grandChampSuperQueue.length > 0) {
+            const nextGc = window.grandChampSuperQueue.shift();
+            awardGrandChampionNow(nextGc.country, nextGc.donor, nextGc.titles || 1);
+          }
         }
       }, 240);
     }, 500);
