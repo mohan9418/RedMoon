@@ -2364,7 +2364,8 @@ function startFinalWarSequence(finalPool) {
     const targetX = CX + Math.cos(centerA) * spawnR;
     const targetY = CY + Math.sin(centerA) * spawnR;
     const speed = ARENA_R * 0.0075;
-    const moveAngle = centerA + Math.PI + (Math.random() - 0.5) * 1.4;
+        const dir = ["BACK", "SIDE_L", "SIDE_R", "BACK", "SIDE_L"][idx % 5];
+    const moveAngle = (dir === "BACK" ? centerA : dir === "SIDE_L" ? centerA + Math.PI / 2 : centerA - Math.PI / 2) + (Math.random() - 0.5) * 0.4;
 
       const strings = [];
       for (let s = 0; s < stringsPerCountry; s++) {
