@@ -159,34 +159,250 @@
   .gc-name { font-size: 28px; color: #fff; margin-top: 2px; }
   .gc-wins { font-size: 17px; color: #facc15; }
   .gc-runners { display: flex; gap: 18px; margin-top: 8px; font-size: 11px; color: #e2e8f0; }
-  #hof-overlay { background: radial-gradient(circle at 50% 30%, #1c1917 0%, #000000 82%); }
-  .hof-title { font-size: 26px; color: #facc15; }
-  .hof-sub { font-size: 10.5px; color: #cbd5e1; margin-bottom: 6px; letter-spacing: 1px; }
-  .hof-box { width: 95%; max-width: 380px; }
-  .hof-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(255,255,255,0.07);
+    /* Red & Black Overloaded Topper-Style Country Hall of Fame */
+  /* Red & Black Overloaded Topper-Style Country Hall of Fame (1 Top + 3x3x3 Grid) */
+  #hof-overlay {
+    background: radial-gradient(circle at 50% 18%, #dc2626 0%, #450a0a 42%, #050505 88%) !important;
+    justify-content: flex-start !important;
+    padding: 8px 8px 6px !important;
+    overflow: hidden;
+  }
+  .hof-rb-header {
+    width: 100%;
+    max-width: 344px;
+    background: linear-gradient(90deg, #09090b, #7f1d1d, #09090b);
+    border: 1.5px solid #ef4444;
     border-radius: 6px;
-    padding: 3.5px 10px;
-    margin-bottom: 3px;
-    font-size: 11.5px;
+    padding: 3px 8px;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.8px;
+    text-align: center;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    z-index: 2;
   }
-  .hof-row.highlight { border: 1.5px solid #facc15; background: rgba(250,204,21,0.2); }
-  .hof-flag-mini { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin: 0 5px; }
-  .hof-new-tag { background: #facc15; color: #000; font-size: 9px; padding: 1px 5px; border-radius: 4px; margin-right: 5px; }
-  .hof-badge {
-    background: #facc15;
-    color: #000;
-    border-radius: 50%;
-    width: 19px;
-    height: 19px;
-    display: inline-flex;
-    justify-content: center;
+      .hof-rb-top {
+    display: grid;
+    grid-template-columns: 132px 205px;
     align-items: center;
-    font-size: 10.5px;
+    gap: 7px;
+    width: 344px;
+    margin-bottom: 6px;
+    z-index: 2;
   }
+  .hof-rb-banner {
+    width: 132px;
+    height: 55px;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #991b1b;
+    font-weight: 900;
+    font-size: 12.5px;
+    line-height: 1.05;
+    padding: 4px 6px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), 0 0 12px rgba(239, 68, 68, 0.6);
+    letter-spacing: 0.4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-top: 0px ;
+  }
+  .hof-rb-banner span {
+    display: block;
+    font-size: 8.5px;
+    color: #09090b;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+  }
+  .hof-rb-hero {
+    position: relative;
+    width: 205px;
+    height: 70px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.72) 0%, rgba(10, 10, 10, 0.94) 100%);
+    border: 2px solid #facc15;
+    border-radius: 10px;
+    padding: 5px 8px;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+  }
+
+  .hof-rb-hero-rank { position: absolute; top: 3px; left: 6px; font-size: 9px; font-weight: 900; color: #facc15; text-shadow: 0 1px 3px #000; }
+
+       .hof-rb-hero-flag-wrap {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .hof-rb-hero-flag-img {
+    width: 56px;
+    height: 56px;
+    transform: scale(1.05);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85), 0 3px 6px #000;
+    background: #111;
+  }
+
+    .hof-rb-hero-info {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 118px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+   .hof-rb-hero-name {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 900;
+    color: #facc15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.05;
+    margin-top: 2px;
+    text-shadow: 0 2px 4px #000;
+      width: 100%;
+  text-align: center;
+  }
+  .hof-rb-hero-score {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 0 8px #ef4444, 0 2px 4px #000;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .hof-rb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    max-width: 344px;
+    z-index: 2;
+  }
+  .hof-rb-card {
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+    border: 1.5px solid #991b1b;
+    border-radius: 8px;
+    padding: 4px 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+  }
+  .hof-rb-card.rank-silver { border-color: #e2e8f0; box-shadow: 0 0 10px rgba(226, 232, 240, 0.35); }
+  .hof-rb-card.rank-bronze { border-color: #fb923c; box-shadow: 0 0 10px rgba(251, 146, 60, 0.35); }
+  .hof-rb-card.is-new {
+    border-color: #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+    animation: rbPulse 0.9s infinite alternate;
+  }
+  @keyframes rbPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+  .hof-rb-rank {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 8px;
+    font-weight: 900;
+    color: #f87171;
+  }
+  .hof-rb-crown-badge {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    line-height: 1;
+  }
+   .hof-rb-card-top {
+    position: relative;
+    width: 100%;
+    margin-top: 6px;
+    height: 36px;
+  }
+  
+   .hof-rb-flag-img {
+    position: absolute;
+    left: 18px;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    transform: translateY(-3px) scale(1.20);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+    background: #111;
+  }
+
+  .hof-rb-flag-img.silver { border-color: #e2e8f0; }
+  .hof-rb-flag-img.bronze { border-color: #fb923c; }
+   .hof-rb-num {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 6px #dc2626;
+  }
+   .hof-rb-cname {
+    margin-top: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 2px 2px;
+    border-radius: 4px;
+        display: block;
+  text-align: center;
+  padding: 2px 3px;
+  align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  
+  .hof-rb-cname span {
+    display: inline-block;
+    transform-origin: left center;
+  }
+
+
+  
         #bottom-panel {
       width: 100%;
       padding: 18px;
@@ -329,6 +545,175 @@ background: transparent;
     background: rgba(0, 0, 0, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
+  /* Fresh Cosmic Indigo & Neon Cyan Podium Leaderboard */
+#voter-hof-overlay {
+  background: radial-gradient(circle at 50% 22%, #1e1b4b 0%, #090d16 58%, #020617 100%) !important;
+  justify-content: flex-start !important;
+  padding: 12px 10px 8px !important;
+}
+.vp-header {
+  text-align: center;
+  margin-bottom: 6px;
+  z-index: 2;
+}
+.vp-title {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+}
+.vp-sub {
+  font-size: 9px;
+  color: #94a3b8;
+  letter-spacing: 1.2px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+}
+.vp-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 4px;
+  z-index: 2;
+}
+.vp-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.vp-crown {
+  font-size: 22px;
+  line-height: 1;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
+}
+.vp-crown.gold { filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)); font-size: 26px; }
+.vp-crown.silver { filter: drop-shadow(0 0 8px rgba(226, 232, 240, 0.85)); }
+.vp-crown.bronze { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.85)); }
+
+.vp-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+}
+.vp-avatar.gold {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  border: 2.5px solid #fef08a;
+  color: #000;
+}
+.vp-avatar.silver {
+  background: linear-gradient(135deg, #cbd5e1, #64748b);
+  border: 2px solid #f8fafc;
+  color: #0f172a;
+}
+.vp-avatar.bronze {
+  background: linear-gradient(135deg, #fb923c, #9a3412);
+  border: 2px solid #fed7aa;
+  color: #fff;
+}
+.vp-name {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #f8fafc;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+.vp-votes {
+  font-size: 9px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+.vp-step {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 6px;
+  font-weight: 900;
+  position: relative;
+}
+.vp-step.gold {
+  height: 74px;
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.35) 0%, rgba(30, 27, 75, 0.15) 100%);
+  border-top: 2.5px solid #facc15;
+  color: #fde047;
+  font-size: 24px;
+}
+.vp-step.silver {
+  height: 56px;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.30) 0%, rgba(15, 23, 42, 0.15) 100%);
+  border-top: 2px solid #e2e8f0;
+  color: #f1f5f9;
+  font-size: 20px;
+}
+.vp-step.bronze {
+  height: 44px;
+  background: linear-gradient(180deg, rgba(234, 88, 12, 0.30) 0%, rgba(15, 23, 42, 0.15) 100%);
+  border-top: 2px solid #fb923c;
+  color: #fdba74;
+  font-size: 18px;
+}
+.vp-list-card {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+.vp-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3.5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10.5px;
+}
+.vp-list-row:last-child { border-bottom: none; }
+.vp-rank-pill {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
 
   </style>
 </head>
@@ -394,11 +779,23 @@ top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42
       <div class="gc-runners" id="gc-runners"></div>
     </div>
 
-    <div id="hof-overlay" class="overlay">
-      <div class="hof-title">HALL OF FAME</div>
-      <div class="hof-sub">GRAND CHAMPION TITLES</div>
-      <div class="hof-box" id="hof-list"></div>
+        <div id="hof-overlay" class="overlay">
+      <div class="sunburst" style="background: repeating-conic-gradient(from 0deg, rgba(239, 68, 68, 0.14) 0deg 10deg, transparent 10deg 20deg);"></div>
+      <div id="hof-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
     </div>
+    <div id="voter-hof-overlay" class="overlay">
+  <div class="sunburst" style="background: repeating-conic-gradient(from 0deg, rgba(56, 189, 248, 0.08) 0deg 10deg, transparent 10deg 20deg);"></div>
+  <div class="vp-header">
+    <div class="vp-title">TOP VOTERS</div>
+    <div class="vp-sub">LIVE STREAM CHAMPIONS</div>
+  </div>
+  <div id="voter-hof-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+  <div style="margin-top:12px; font-size:13.5px; font-weight:900; color:#facc15; letter-spacing:0.6px; text-shadow:0 0 12px rgba(250,204,21,0.75), 0 2px 4px #000; z-index:2;">
+    SUPER CHAT = ADD 100 VOTES
+  </div>
+</div>
+
+
     <canvas id="sc-confetti-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:49;display:none;"></canvas>
            <style>
       @keyframes scRedBlackPulse {
@@ -3160,25 +3557,229 @@ function triggerGrandChampion() {
     showHallOfFame(gc.name);
   }, 5000);
 }
+function hofCrownSvg(tier, size = 15) {
+  const fills = {
+    gold: ["#fde047", "#eab308"],
+    silver: ["#ffffff", "#94a3b8"],
+    bronze: ["#fdba74", "#ea580c"]
+  };
+  const [topC, botC] = fills[tier] || fills.gold;
+  const h = Math.round(size * 0.75);
+  return `<svg width="${size}" height="${h}" viewBox="0 0 24 18" style="display:block;filter:drop-shadow(0 1px 3px #000);">
+    <defs><linearGradient id="hcr-${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topC}"/><stop offset="100%" stop-color="${botC}"/></linearGradient></defs>
+    <path fill="url(#hcr-${tier})" d="M2 14h20v2.5H2V14zm19-2H3L1 3l6.5 4.5L12 1.5l4.5 6L23 3l-2 9z"/>
+  </svg>`;
+}
+
 function showHallOfFame(newChampName) {
   const sorted = Object.entries(hallOfFame).sort((a, b) => b[1] - a[1]);
-  document.getElementById("hof-list").innerHTML = sorted.slice(0, 10).map((entry, idx) => {
-    const name = entry[0],
-      titles = entry[1];
-    const c = getCountryByName(name);
-    const isNew = name === newChampName;
+  const listEl = document.getElementById("hof-list");
+
+  if (!listEl || sorted.length === 0) {
+    showTopVotersHallOfFame();
+    return;
+  }
+
+  const headerHTML = `<div class="hof-rb-header">REDMOON ARENA • GRAND CHAMPION LEADERBOARD</div>`;
+
+  const [topName, topTitles] = sorted[0];
+  const topC = getCountryByName(topName);
+  const topIsNew = topName === newChampName;
+
+  const nameLen = topC.name.length;
+  const heroScaleX = Math.min(1, 108 / (nameLen * 6.4));
+  const heroNameSize = nameLen > 21 ? "6.6px" : nameLen > 17 ? "7.8px" : nameLen > 13 ? "9.5px" : nameLen > 9 ? "12px" : "15px";
+
+  const heroHTML = `
+    <div class="hof-rb-top">
+      <div class="hof-rb-banner" style="text-align:center;">
+        HALL OF FAME
+        <span>GRAND</span>
+        <span>CHAMPIONS</span>
+      </div>
+      <div class="hof-rb-hero ${topIsNew ? "is-new" : ""}">
+        <span class="hof-rb-hero-rank">#1</span>
+        <div class="hof-rb-hero-flag-wrap">
+          <img class="hof-rb-hero-flag-img" src="${flagUrl(topC.code)}" alt="">
+        </div>
+        <div class="hof-rb-hero-info">
+          ${hofCrownSvg("gold", 20)}
+          <svg viewBox="0 0 116 18" style="width:100%; height:18px; display:block; margin-top:2px;"><text x="58" y="13" text-anchor="middle" fill="#facc15" font-family="sans-serif" font-weight="900" font-size="${nameLen > 14 ? 11 : 15}" ${nameLen > 13 ? 'textLength="110" lengthAdjust="spacingAndGlyphs"' : ''}>${topC.name}</text></svg>
+          <div class="hof-rb-hero-score">TITLES - ${topTitles}</div>
+        </div>
+      </div>
+    </div>`;
+
+  const gridCards = sorted.slice(1, 10).map((entry, idx) => {
+    const [cName, titles] = entry;
+    const c = getCountryByName(cName);
+    const rank = idx + 2;
+    const isNew = cName === newChampName;
+
+    let rankClass = "";
+    let flagTier = "";
+    let crownHTML = "";
+    if (rank === 2) {
+      rankClass = "rank-silver";
+      flagTier = "silver";
+      crownHTML = `<span class="hof-rb-crown-badge">${hofCrownSvg("silver", 14)}</span>`;
+    } else if (rank === 3) {
+      rankClass = "rank-bronze";
+      flagTier = "bronze";
+      crownHTML = `<span class="hof-rb-crown-badge">${hofCrownSvg("bronze", 14)}</span>`;
+    }
+
+        const gLen = c.name.length;
+    const gridFontSize = gLen > 20 ? "5.8px" : gLen > 17 ? "6.6px" : gLen > 14 ? "7.4px" : "8.5px";
+
     return `
-      <div class="hof-row ${isNew ? "highlight" : ""}">
-        <div><b style="color:#facc15">#${idx + 1}</b> ${c.flag} <b>${c.name}</b></div>
-        <div>${isNew ? '<span class="hof-new-tag">+1</span>' : ''}<span class="hof-badge">${titles}</span></div>
+      <div class="hof-rb-card ${rankClass} ${isNew ? "is-new" : ""}">
+        <span class="hof-rb-rank">#${rank}</span>
+        ${crownHTML}
+        <div class="hof-rb-card-top">
+          <img class="hof-rb-flag-img ${flagTier}" src="${flagUrl(c.code)}" alt="">
+          <span class="hof-rb-num">${titles}</span>
+        </div>
+        <div class="hof-rb-cname" style="padding:1px 2px;"><svg viewBox="0 0 100 13" style="width:100%; height:12px; display:block;"><text x="50" y="10" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="9.5" ${gLen > 14 ? 'textLength="94" lengthAdjust="spacingAndGlyphs"' : ''}>${c.name}</text></svg></div>
       </div>`;
   }).join("");
+
+  const gridHTML = gridCards ? `<div class="hof-rb-grid">${gridCards}</div>` : "";
+    const footerHTML = `<div style="margin-top:24px; font-size:15.5px; font-weight:900; color:#facc15; letter-spacing:0.6px; text-shadow:0 0 12px rgba(250,204,21,0.75), 0 2px 4px #000; z-index:2;">SUPER CHAT = ADD 10 GRAND TITLE 👑</div>`;
+  listEl.innerHTML = headerHTML + heroHTML + gridHTML + footerHTML;
+
   document.getElementById("hof-overlay").classList.add("active");
   setTimeout(() => {
     document.getElementById("hof-overlay").classList.remove("active");
-    startNewChampionship();
+    showTopVotersHallOfFame();
   }, 5000);
 }
+
+
+// =========================================================
+// ADJUSTABLE TIMING VALUES FOR TOP VOTERS SCREEN (IN MS)
+// =========================================================
+const TV_CELEBRATION_MS = 1500; // 1.5s celebration sound before voice starts
+const TV_VOICE_MS       = 3000; // 3.0s duration allowed for the voice
+const TV_AFTER_PAUSE_MS = 500;  // 0.5s pause after voice before next round starts
+
+function playTopVoterCelebration() {
+  try {
+    const ctx = window.audioCtx || (typeof audioCtx !== "undefined" ? audioCtx : null);
+    if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    // 1.5-second stadium horn/chime celebration (C5 -> E5 -> G5 -> C6)
+    const notes = [
+      { f: 523.25, t: 0.00, d: 0.25 },
+      { f: 659.25, t: 0.20, d: 0.25 },
+      { f: 783.99, t: 0.40, d: 0.30 },
+      { f: 1046.50, t: 0.65, d: 0.85 },
+      { f: 1318.51, t: 0.70, d: 0.80 }
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+
+      gain.gain.setValueAtTime(0.001, now + n.t);
+      gain.gain.linearRampToValueAtTime(0.28, now + n.t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.05);
+    });
+  } catch (e) {}
+}
+
+function crownSvgIcon(tier) {
+  const fills = {
+    gold: ["#fde047", "#eab308"],
+    silver: ["#ffffff", "#94a3b8"],
+    bronze: ["#fdba74", "#ea580c"]
+  };
+  const [topC, botC] = fills[tier] || fills.gold;
+  return `<svg width="24" height="18" viewBox="0 0 24 18" style="display:block;margin:0 auto 2px;">
+    <defs><linearGradient id="cr-${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topC}"/><stop offset="100%" stop-color="${botC}"/></linearGradient></defs>
+    <path fill="url(#cr-${tier})" d="M2 14h20v2.5H2V14zm19-2H3L1 3l6.5 4.5L12 1.5l4.5 6L23 3l-2 9z"/>
+  </svg>`;
+}
+
+function showTopVotersHallOfFame() {
+  gameState = "HOF";
+  const sortedVoters = Object.entries(window.voterTotals || {}).sort((a, b) => b[1] - a[1]);
+  const listEl = document.getElementById("voter-hof-list");
+
+  if (!listEl || sortedVoters.length === 0) {
+    startNewChampionship();
+    return;
+  }
+
+  const getInitials = (name) => {
+    const clean = String(name || "V").replace(/^@+/, "").trim();
+    return clean.slice(0, 2).toUpperCase() || "V";
+  };
+
+  const makeSlot = (idx, tier, rankNum) => {
+    const entry = sortedVoters[idx];
+    if (!entry) return `<div class="vp-col"></div>`;
+    const safeName = entry[0].replace(/[<>&]/g, "");
+    const count = entry[1];
+    return `
+      <div class="vp-col">
+        ${crownSvgIcon(tier)}
+        <div class="vp-avatar ${tier}">${getInitials(safeName)}</div>
+        <div class="vp-name">${safeName}</div>
+        <div class="vp-votes">${count} VOTES</div>
+        <div class="vp-step ${tier}">${rankNum}</div>
+      </div>`;
+  };
+
+  // Podium order: #2 Silver (Left) | #1 Gold (Center Tallest) | #3 Bronze (Right)
+  const podiumHTML = `
+    <div class="vp-podium">
+      ${makeSlot(1, "silver", 2)}
+      ${makeSlot(0, "gold", 1)}
+      ${makeSlot(2, "bronze", 3)}
+    </div>`;
+
+  const restRows = sortedVoters.slice(3, 7).map((entry, i) => {
+    const safeName = entry[0].replace(/[<>&]/g, "");
+    const count = entry[1];
+    return `
+      <div class="vp-list-row">
+        <div style="display:flex;align-items:center;min-width:0;overflow:hidden;">
+          <span class="vp-rank-pill">${i + 4}</span>
+          <span style="color:#f8fafc;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeName}</span>
+        </div>
+        <span style="color:#38bdf8;font-weight:900;flex-shrink:0;margin-left:6px;">${count} VOTES</span>
+      </div>`;
+  }).join("");
+
+  const listCardHTML = restRows ? `<div class="vp-list-card">${restRows}</div>` : "";
+  listEl.innerHTML = podiumHTML + listCardHTML;
+
+  document.getElementById("voter-hof-overlay").classList.add("active");
+  playTopVoterCelebration();
+
+  setTimeout(() => {
+    speakVoice("Congratulations to the top voter!");
+  }, TV_CELEBRATION_MS);
+
+  const totalTimeMs = TV_CELEBRATION_MS + TV_VOICE_MS + TV_AFTER_PAUSE_MS;
+  setTimeout(() => {
+    document.getElementById("voter-hof-overlay").classList.remove("active");
+    startNewChampionship();
+  }, totalTimeMs);
+}
+
+
+
 
 const _hdFlagCache = {};
 
