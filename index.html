@@ -43,22 +43,8 @@
   .header-right { text-align: right; flex: 1; position: relative; transform: translateY(42px); }
   .header-title { font-size: 14.5px; color: #facc15; text-transform: uppercase; }
   .header-sub { font-size: 9.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 1px; }
-#top-bars-list {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 3px;
-  align-items: flex-end;
-}
-  .win-bar-row { display: flex; align-items: center; gap: 5px; width: 195px; height: 16px; }
-  .win-bar-flag { width: 17px; height: 17px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 4px rgba(255,255,255,0.6); }
-  .win-bar-track { flex: 1; height: 14px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
-  .win-bar-fill { height: 100%; display: flex; align-items: center; padding-left: 5px; font-size: 9px; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
-  .win-bar-num { font-size: 11px; color: #facc15; min-width: 14px; text-align: right; }
+
+  
  #bg-aesthetic {
   position: fixed;
   inset: 0;
@@ -713,6 +699,413 @@ background: transparent;
   margin-right: 6px;
   flex-shrink: 0;
 }
+  /* ===== PREMIUM 4-CELL PRISON CAGE (COMPLETE SINGLE-PASTE BLOCK) ===== */
+  :root {
+    /* 1. Whole Panel Position */
+    --jail-top: 42px;
+    --jail-right: 6px;
+
+    /* 2. "RESCUE FROM JAIL" Title */
+    --jail-title-size: 12px;
+    --jail-title-x: -20px;
+    --jail-title-y: 3px;
+
+    /* 3. "BANNED" Box (Independent Width, Height, Text Scale & Gap) */
+    --banned-width: 36px;
+    --banned-height: 18px;
+    --banned-text-scale: 0.62;   /* 1.0 = normal, 0.72 = smaller, 0.55 = tiny */
+    --banned-gap: 0px;
+    --banned-x: 0px;
+    --banned-y: 0px;
+
+    /* 4. "UN-BAN" Box (Independent Width, Height, Text Scale & Gap) */
+    --unban-width: 36px;
+    --unban-height: 18px;
+    --unban-text-scale: 0.62;    /* 1.0 = normal, 0.72 = smaller, 0.55 = tiny */
+    --unban-gap: 0px;
+    --unban-x: 0px;
+    --unban-y: 0px;
+
+    /* 5. 4-Cell Cage & Currency Shared Width */
+    --cell-width: 45px;
+    --divider-width: 2px;
+    --rail-height: 3px;
+    --jail-box-height: 56px;
+    --jail-box-x: 0px;
+    --jail-box-y: 0px;
+
+    /* 6. Flag + Attached Thin Ban Ring */
+    --jail-flag-size: 38px;
+    --ban-ring-thickness: 2px;
+    --ban-slash-thickness: 2px;
+
+    /* 7. Currency Strip */
+    --currency-box-height: 22px;
+    --currency-text-size: 9.5px;
+    --currency-box-x: 0px;
+    --currency-box-y: 0px;
+  }
+
+  #jail-panel-wrap {
+    position: absolute;
+    top: var(--jail-top);
+    right: var(--jail-right);
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .jail-header-text {
+    font-size: var(--jail-title-size);
+    font-weight: 900;
+    color: #facc15;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px #000;
+    white-space: nowrap;
+    transform: translate(var(--jail-title-x), var(--jail-title-y));
+  }
+
+  .jail-line {
+    display: flex;
+    align-items: center;
+  }
+
+  /* BANNED Badge */
+  .jail-side-badge.is-banned {
+    width: var(--banned-width);
+    height: var(--banned-height);
+    margin-right: var(--banned-gap);
+    border-radius: 4px;
+    background: #dc2626;
+    color: #fde047;
+    border: 1.5px solid #f87171;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    transform: translate(var(--banned-x), var(--banned-y));
+    z-index: 5;
+  }
+  .jail-side-badge.is-banned > span {
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 900;
+    text-transform: uppercase;
+    white-space: nowrap;
+    display: inline-block;
+    transform: scale(var(--banned-text-scale));
+    transform-origin: center;
+  }
+
+  /* UN-BAN Badge */
+  .jail-side-badge.is-unban {
+    width: var(--unban-width);
+    height: var(--unban-height);
+    margin-right: var(--unban-gap);
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fde047;
+    border: 1.5px solid #60a5fa;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    transform: translate(var(--unban-x), var(--unban-y));
+    z-index: 5;
+  }
+  .jail-side-badge.is-unban > span {
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 900;
+    text-transform: uppercase;
+    white-space: nowrap;
+    display: inline-block;
+    transform: scale(var(--unban-text-scale));
+    transform-origin: center;
+  }
+
+
+  /* Premium Metallic 4-Cell Cage */
+  .jail-cage-box {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: calc(var(--cell-width) * 4 + var(--divider-width) * 5);
+    height: var(--jail-box-height);
+    padding: var(--rail-height) 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(2, 6, 23, 0.96) 100%);
+    border-top: 1.5px solid #cbd5e1;
+    border-bottom: 1.5px solid #94a3b8;
+    border-radius: 3px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9), inset 0 0 10px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+    transform: translate(var(--jail-box-x), var(--jail-box-y));
+  }
+
+  .jail-cage-box::before,
+  .jail-cage-box::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--rail-height);
+    background: repeating-linear-gradient(
+      90deg,
+      #cbd5e1 0px,
+      #64748b 2px,
+      rgba(15, 23, 42, 0.85) 2px,
+      rgba(15, 23, 42, 0.85) 7px
+    );
+    z-index: 4;
+    pointer-events: none;
+  }
+  .jail-cage-box::before {
+    top: 0;
+    border-bottom: 1.5px solid #cbd5e1;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+  .jail-cage-box::after {
+    bottom: 0;
+    border-top: 1.5px solid #cbd5e1;
+    box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  .jail-ladder-bar {
+    width: var(--divider-width);
+    height: 100%;
+    flex-shrink: 0;
+    border-left: 1.5px solid #cbd5e1;
+    border-right: 1.5px solid #94a3b8;
+    background: repeating-linear-gradient(
+      180deg,
+      #cbd5e1 0px,
+      #64748b 1.5px,
+      rgba(15, 23, 42, 0.75) 1.5px,
+      rgba(15, 23, 42, 0.75) 6px
+    );
+    box-sizing: border-box;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+    z-index: 3;
+  }
+
+  .jail-cell {
+    width: var(--cell-width);
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .jail-flag-banned {
+    position: relative;
+    width: var(--jail-flag-size);
+    height: var(--jail-flag-size);
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  }
+
+  .jail-flag-banned img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .jail-flag-banned::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: var(--ban-ring-thickness) solid #ef4444;
+    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6), 0 0 4px rgba(239, 68, 68, 0.65);
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .jail-flag-banned::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: var(--ban-slash-thickness);
+    background: #ef4444;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.75);
+    transform: translate(-50%, -50%) rotate(45deg);
+    transform-origin: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* 4-Column Currency Strip */
+  .jail-currency-strip {
+    display: flex;
+    align-items: stretch;
+    width: calc(var(--cell-width) * 4 + var(--divider-width) * 5);
+    height: var(--currency-box-height);
+    padding: 0 calc(var(--divider-width) / 2);
+    background: linear-gradient(90deg, #78350f, #b45309, #78350f);
+    border: 1.5px solid #facc15;
+    border-radius: 4px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    transform: translate(var(--currency-box-x), var(--currency-box-y));
+  }
+
+  .jail-price-cell {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--currency-text-size);
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 0 1px 2px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    border-right: 1px solid rgba(250, 204, 21, 0.4);
+    box-sizing: border-box;
+  }
+  .jail-price-cell:last-child {
+    border-right: none;
+  }
+
+
+
+
+  /* ===== ISOLATED TOP-LEFT JOIN FINAL WAR (EDITABLE INDEPENDENTLY) ===== */
+  :root {
+    --fw-top: 120px;
+    --fw-left: 6px;
+    --fw-title-size: 8px;
+    --fw-flag-size: 25px;
+    --fw-badge-size: 8.5px;
+  }
+
+  #left-final-war-wrap {
+    position: absolute;
+    top: var(--fw-top);
+    left: var(--fw-left);
+    z-index: 26;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .fw-stack-title {
+    font-size: var(--fw-title-size);
+    font-weight: 900;
+    color: #facc15;
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 2px 5px #000;
+    margin-bottom: 3px;
+    transform: translate(-6px, 45px);
+  }
+
+  #top-bars-list {
+    position: relative;
+    width: 68px;
+    height: 54px;
+  }
+
+  .fw-rank-item {
+    position: absolute;
+    width: var(--fw-flag-size);
+    height: var(--fw-flag-size);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  }
+  .fw-rank-item:nth-child(1) { top: 26px; left: 58px; z-index: 3; }
+  .fw-rank-item:nth-child(2) { top: 46px; left: 34.5px; z-index: 2; }
+  .fw-rank-item:nth-child(3) { top: 68.5px; left: 13.7px; z-index: 1; }
+
+
+  .fw-rank-item img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid #ffffff;
+  }
+
+  .fw-rank-num {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    min-width: 13px;
+    height: 13px;
+    padding: 0 2px;
+    border-radius: 999px;
+    background: #000000;
+    color: #facc15;
+    border: 1.2px solid #ffffff;
+    font-size: var(--fw-badge-size);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  @keyframes jailAlertShake {
+    0%, 100% { transform: translate(var(--jail-box-x), var(--jail-box-y)); }
+    20% { transform: translate(calc(var(--jail-box-x) - 4px), var(--jail-box-y)); }
+    40% { transform: translate(calc(var(--jail-box-x) + 4px), var(--jail-box-y)); }
+    60% { transform: translate(calc(var(--jail-box-x) - 3px), var(--jail-box-y)); }
+    80% { transform: translate(calc(var(--jail-box-x) + 3px), var(--jail-box-y)); }
+  }
+  .jail-cage-box.jail-flash-alert {
+    animation: jailAlertShake 0.38s ease-in-out !important;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.95), inset 0 0 14px rgba(239, 68, 68, 0.75) !important;
+  }
+  @keyframes jailCellBrightFlash {
+    0% {
+      background: #ff1e42;
+      box-shadow: inset 0 0 18px #ffffff, 0 0 22px #ff002b;
+    }
+    40% {
+      background: rgba(239, 68, 68, 0.92);
+      box-shadow: inset 0 0 14px #fde047, 0 0 18px #ef4444;
+    }
+    100% {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+  @keyframes jailFlagPulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    30% { transform: scale(1.24); filter: brightness(1.65) drop-shadow(0 0 10px #ff002b); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .jail-cell.is-target-flash {
+    animation: jailCellBrightFlash 0.45s ease-out !important;
+    z-index: 6;
+  }
+  .jail-cell.is-target-flash .jail-flag-banned {
+    animation: jailFlagPulse 0.45s ease-out !important;
+  }
 
 
   </style>
@@ -747,6 +1140,10 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
           </div>
         </div>
       </div>
+              <div id="left-final-war-wrap">
+          <div class="fw-stack-title">JOIN<br>FINAL WAR</div>
+          <div id="top-bars-list"></div>
+        </div>
       <div id="total-stream-votes-pill" style="position:absolute;left:1.5%;transform:scale(0.8);transform-origin:left top;
 top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:1px 1px;font-size:3px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
 <div id="total-stream-likes-pill" style="position:absolute;right:4%;transform:scale(0.8);transform-origin:right top;top:28px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(244,63,94,0.45);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:900;color:#ffe4e6;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(244,63,94,0.25);pointer-events:none;z-index:25;">
@@ -754,13 +1151,18 @@ top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42
 </div>
 
 
-      <div class="header-right">
-
-      <div class="header-title">NEW CHAMPIONSHIP</div>
-     <div class="header-sub" style="white-space:nowrap; font-size:9px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
-
-      <div id="top-bars-list"></div>
+             <div id="jail-panel-wrap">
+      <div class="jail-header-text">RESCUE FROM JAIL</div>
+      <div class="jail-line">
+        <span class="jail-side-badge is-banned"><span>BANNED</span></span>
+        <div class="jail-cage-box" id="jail-slots-box"></div>
+      </div>
+      <div class="jail-line">
+        <span class="jail-side-badge is-unban"><span>UN-BAN</span></span>
+        <div class="jail-currency-strip" id="jail-prices-box"></div>
+      </div>
     </div>
+
   </div>
 
   <div id="arena-wrap">
@@ -2019,6 +2421,160 @@ function parseVote(text) {
 window.recentVoteFeed = window.recentVoteFeed || [];
 window.noDeathCountries = window.noDeathCountries || new Set();
 window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
+const COUNTRY_JAIL_PRICES = {
+  "INDIA": "₹100", "PAKISTAN": "Rs250", "BANGLADESH": "৳200", "NEPAL": "Rs250", "SRI LANKA": "Rs500",
+  "USA": "$2", "CANADA": "CA$3", "AUSTRALIA": "A$3", "NEW ZEALAND": "NZ$3", "SINGAPORE": "S$3",
+  "ENGLAND": "£2", "SCOTLAND": "£2", "WALES": "£2",
+  "FRANCE": "€2", "GERMANY": "€2", "SPAIN": "€2", "ITALY": "€2", "NETHERLANDS": "€2",
+  "PORTUGAL": "€2", "BELGIUM": "€2", "IRELAND": "€2", "AUSTRIA": "€2", "GREECE": "€2", "FINLAND": "€2",
+  "JAPAN": "¥200", "SOUTH KOREA": "₩2000", "CHINA": "¥15", "TAIWAN": "NT$60", "HONG KONG": "HK$15",
+  "UAE": "AED 5", "SAUDI ARABIA": "SAR 5", "QATAR": "QAR 5", "KUWAIT": "KWD 1", "OMAN": "OMR 1", "BAHRAIN": "BHD 1",
+  "BRAZIL": "R$10", "MEXICO": "MX$35", "ARGENTINA": "$2", "COLOMBIA": "COP 8K", "CHILE": "CLP 2K", "PERU": "S/8",
+  "INDONESIA": "Rp30K", "MALAYSIA": "RM10", "PHILIPPINES": "₱100", "THAILAND": "฿60", "VIETNAM": "₫50K",
+  "TURKEY": "₺60", "RUSSIA": "₽150", "UKRAINE": "₴80", "POLAND": "zł8", "SWEDEN": "20 kr", "NORWAY": "20 kr",
+  "SWITZERLAND": "CHF 2", "SOUTH AFRICA": "R35", "NIGERIA": "₦2500", "EGYPT": "E£90", "MOROCCO": "MAD 20", "KENYA": "KSh 250"
+};
+
+function getJailCurrencyForCountry(countryName) {
+  const key = String(countryName || "").toUpperCase().trim();
+  return COUNTRY_JAIL_PRICES[key] || "$2";
+}
+
+window.bannedCountries = window.bannedCountries || [];
+
+function renderJailUI() {
+  const slotsBox = document.getElementById("jail-slots-box");
+  const pricesBox = document.getElementById("jail-prices-box");
+  if (!slotsBox || !pricesBox) return;
+
+  let slotsHTML = `<div class="jail-ladder-bar"></div>`;
+  let pricesHTML = "";
+
+  for (let i = 0; i < 4; i++) {
+    const cName = window.bannedCountries[i];
+    if (cName) {
+      const c = getCountryByName(cName);
+      slotsHTML += `
+        <div class="jail-cell">
+          <div class="jail-flag-banned">
+            <img src="${flagUrl(c.code)}" alt="${c.name}">
+          </div>
+        </div>
+        <div class="jail-ladder-bar"></div>`;
+      pricesHTML += `<div class="jail-price-cell">${getJailCurrencyForCountry(c.name)}</div>`;
+    } else {
+      slotsHTML += `
+        <div class="jail-cell"></div>
+        <div class="jail-ladder-bar"></div>`;
+      pricesHTML += `<div class="jail-price-cell"></div>`;
+    }
+  }
+
+  slotsBox.innerHTML = slotsHTML;
+  pricesBox.innerHTML = pricesHTML;
+}
+
+
+renderJailUI();
+// ===== 25 CARRY-OVER COUNTRIES (STAY JAILED AFTER FINAL WAR UNTIL RESCUED OR RESET) =====
+const PERMANENT_JAIL_COUNTRIES = [
+  "ARGENTINA", "BANGLADESH", "BELGIUM", "BRAZIL", "CANADA",
+  "CHINA", "ENGLAND", "FRANCE", "GERMANY", "INDIA",
+  "INDONESIA", "JAPAN", "MEXICO", "NORTH KOREA", "PORTUGAL",
+  "RUSSIA", "SAUDI ARABIA", "SOUTH AFRICA", "SOUTH KOREA", "SPAIN",
+  "SRI LANKA", "THAILAND", "TURKEY", "UK", "USA"
+];
+
+// ===== 25 TEMPORARY COUNTRIES (AUTO-RELEASED AFTER FINAL WAR) =====
+const TEMP_JAIL_COUNTRIES = [
+  "AFGHANISTAN", "AUSTRALIA", "COLOMBIA", "EGYPT", "FINLAND",
+  "GREECE", "IRAN", "IRAQ", "ITALY", "MALAYSIA",
+  "MOROCCO", "NEPAL", "NETHERLANDS", "NEW ZEALAND", "NIGERIA",
+  "PAKISTAN", "PALESTINE", "PERU", "PHILIPPINES", "POLAND",
+  "SCOTLAND", "SINGAPORE", "UAE", "UKRAINE", "VIETNAM"
+];
+
+const JAILABLE_COUNTRIES = [...PERMANENT_JAIL_COUNTRIES, ...TEMP_JAIL_COUNTRIES];
+
+function banCountry(countryName) {
+  const c = getCountryByName(countryName);
+  if (!c || !JAILABLE_COUNTRIES.includes(c.name) || window.bannedCountries.includes(c.name)) return;
+  if (window.bannedCountries.length >= 4) {
+    window.bannedCountries.shift();
+  }
+  window.bannedCountries.push(c.name);
+  delete votes[c.name];
+  if (reigningChampion && reigningChampion.name === c.name) reigningChampion = null;
+  renderJailUI();
+  renderVoteUI();
+
+  // 3-blink red flash & cage shake on whichever cell (1, 2, 3, or 4) the country entered + pill popup
+  flashBannedCountryAlert(c.name, true);
+  if (typeof showSubscriberPopup === "function") {
+    showSubscriberPopup(`${c.name} SENT TO JAIL!`, "BANNED 🔒", false);
+  }
+}
+
+// Reset entire jail anytime (clears both permanent & temporary prisoners)
+function resetJail() {
+  window.bannedCountries = [];
+  renderJailUI();
+  renderVoteUI();
+}
+
+function unbanCountry(countryName) {
+  const c = getCountryByName(countryName);
+  if (!c) return false;
+  const idx = window.bannedCountries.indexOf(c.name);
+  if (idx === -1) return false;
+
+  window.bannedCountries.splice(idx, 1);
+  renderJailUI();
+  return true;
+}
+
+function flashBannedCountryAlert(countryName, isTripleBlink = false) {
+  const cage = document.getElementById("jail-slots-box");
+  if (!cage) return;
+  const idx = window.bannedCountries.indexOf(countryName);
+  const cells = cage.querySelectorAll(".jail-cell");
+  const targetCell = idx !== -1 ? cells[idx] : null;
+
+  const triggerOnce = () => {
+    cage.classList.remove("jail-flash-alert");
+    if (targetCell) targetCell.classList.remove("is-target-flash");
+    void cage.offsetWidth;
+
+    cage.classList.add("jail-flash-alert");
+    if (targetCell) targetCell.classList.add("is-target-flash");
+  };
+
+  clearTimeout(window._jailFlashTimer);
+  if (window._jailTripleTimers) {
+    window._jailTripleTimers.forEach(t => clearTimeout(t));
+  }
+  window._jailTripleTimers = [];
+
+  if (isTripleBlink) {
+    // 3 consecutive red flashes + cage shakes on the exact cell (1st, 2nd, 3rd, or 4th)
+    triggerOnce();
+    window._jailTripleTimers.push(setTimeout(triggerOnce, 480));
+    window._jailTripleTimers.push(setTimeout(triggerOnce, 960));
+    window._jailFlashTimer = setTimeout(() => {
+      cage.classList.remove("jail-flash-alert");
+      if (targetCell) targetCell.classList.remove("is-target-flash");
+    }, 1450);
+  } else {
+    triggerOnce();
+    window._jailFlashTimer = setTimeout(() => {
+      cage.classList.remove("jail-flash-alert");
+      if (targetCell) targetCell.classList.remove("is-target-flash");
+    }, 450);
+  }
+}
+
+
+
 
 function checkExactWinCommand(text) {
   const match = String(text || "").trim().match(/^(.+?)\s+win$/i);
@@ -2032,7 +2588,32 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
 
   const exactWinCountry = checkExactWinCommand(cleanMsg);
   const country = exactWinCountry || parseVote(cleanMsg);
+    if (isOwnerOrMod && /^reset\s*jail$/i.test(cleanMsg)) {
+    resetJail();
+    return;
+  }
   if (!country) return;
+
+  if (isOwnerOrMod) {
+    if (/\bban$/i.test(cleanMsg) && !/\bunban$/i.test(cleanMsg)) {
+      banCountry(country.name);
+      return;
+    }
+    if (/\bunban$/i.test(cleanMsg)) {
+      unbanCountry(country.name);
+      return;
+    }
+  }
+
+  if (window.bannedCountries.includes(country.name)) {
+    if (isSuperChat) {
+      unbanCountry(country.name);
+      window.nextRoundSuperQueue.push(country.name);
+    } else {
+      flashBannedCountryAlert(country.name);
+      return;
+    }
+  }
 
   // Save Super Chat or exact "[Country] Win" for the NEXT round only (never affects current battle)
   if (isSuperChat || (exactWinCountry && isOwnerOrMod)) {
@@ -2298,28 +2879,36 @@ function updateLiveLikes(newLikeCount) {
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
           const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
 
-          if (isSuper) {
+                    if (isSuper) {
             const amt = Number(data.amount || 0);
             const curr = String(data.currency || "USD").toUpperCase();
-            if (typeof triggerSuperChatPause === "function") {
-              triggerSuperChatPause(user, amt || 1, curr, text);
-            }
             const usdVal = convertToUSD(amt, curr, data.amountString || "");
             const gcCount = usdVal >= 2.85 ? 10 : (usdVal >= 0.85 ? 3 : 0);
             const targetCountry = parseVote(text);
-                        if (gcCount > 0 && targetCountry) {
-              window.grandChampSuperQueue.push({
-                country: targetCountry,
-                donor: `${user} (${formatAnyCurrency(amt, curr)})`,
-                titles: gcCount
-              });
-              showSubscriberPopup(`${user} → ${targetCountry.name}`, `${gcCount}X GRAND CHAMP 👑`, false);
-            } else if (text) {
-              registerVote(user, text, true, isMod);
+
+            if (targetCountry && window.bannedCountries.includes(targetCountry.name)) {
+              unbanCountry(targetCountry.name);
+              window.nextRoundSuperQueue.push(targetCountry.name);
+              showSubscriberPopup(`${targetCountry.name} IS RESCUED BY ${user || "VIP"}`, "JAIL RESCUE 🔓", false);
+            } else {
+              if (typeof triggerSuperChatPause === "function") {
+                triggerSuperChatPause(user, amt || 1, curr, text);
+              }
+              if (gcCount > 0 && targetCountry) {
+                window.grandChampSuperQueue.push({
+                  country: targetCountry,
+                  donor: `${user} (${formatAnyCurrency(amt, curr)})`,
+                  titles: gcCount
+                });
+                showSubscriberPopup(`${user} → ${targetCountry.name}`, `${gcCount}X GRAND CHAMP 👑`, false);
+              } else if (text) {
+                registerVote(user, text, true, isMod);
+              }
             }
           } else if (text) {
             registerVote(user, text, false, isMod);
           }
+
 
         } catch (err) {
           if (typeof e.data === "string" && e.data.trim()) {
@@ -2419,21 +3008,27 @@ function renderVoteUI() {
   }).join("");
 }
 function renderTopBars() {
+  const listEl = document.getElementById("top-bars-list");
+  if (!listEl) return;
   const sorted = Object.entries(champWins).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const maxW = sorted.length ? sorted[0][1] : 1;
-  document.getElementById("top-bars-list").innerHTML = sorted.map(([name, w], idx) => {
+  listEl.innerHTML = sorted.map(([name, w], idx) => {
     const c = getCountryByName(name);
-    const barCol = NEON_PALETTE[idx % NEON_PALETTE.length];
-    const pct = Math.max(30, Math.round((w / maxW) * 100));
+    const ringCol = NEON_PALETTE[idx % NEON_PALETTE.length];
     return `
-      <div class="win-bar-row">
-        <img class="win-bar-flag" src="${flagUrl(c.code)}">
-        <div class="win-bar-track"><div class="win-bar-fill" style="width:${pct}%;background:${barCol}">${c.name}</div></div>
-        <div class="win-bar-num">${w}</div>
+      <div class="fw-rank-item">
+        <img src="${flagUrl(c.code)}" style="border-color:${ringCol};">
+        <span class="fw-rank-num">${w}</span>
       </div>`;
   }).join("");
 }
+
 function startNewChampionship() {
+  const fwWrap = document.getElementById("left-final-war-wrap");
+  if (fwWrap) fwWrap.style.display = "flex";
+  window.bannedCountries = (window.bannedCountries || []).filter(name =>
+    PERMANENT_JAIL_COUNTRIES.includes(name)
+  );
+  renderJailUI();
   champWins = {};
   champSecondsLeft = CHAMPIONSHIP_DURATION;
   renderTopBars();
@@ -2515,10 +3110,12 @@ function prepareNextRound() {
   } else if (reigningChampion) {
     // Round 2+: Champion in Slot 0 + exact next 5 logos from left to right
         const champName = reigningChampion.name;
-    const votedCountries = sorted.filter(c => c && c.name !== champName && (votes[c.name] || 0) > 0);
-const randomFill = [...allCountries]
-  .filter(c => c && c.name !== champName && !votedCountries.some(v => v.name === c.name))
-  .sort(() => Math.random() - 0.5);
+        const votedCountries = sorted.filter(
+      c => c && c.name !== champName && !window.bannedCountries.includes(c.name) && (votes[c.name] || 0) > 0
+    );
+    const randomFill = [...allCountries]
+      .filter(c => c && c.name !== champName && !window.bannedCountries.includes(c.name) && !votedCountries.some(v => v.name === c.name))
+      .sort(() => Math.random() - 0.5);
 const chosenFive = [...votedCountries, ...randomFill].slice(0, 5);
 
     const nextFive = chosenFive.map((c, idx) => {
@@ -2550,9 +3147,9 @@ const chosenFive = [...votedCountries, ...randomFill].slice(0, 5);
     // Fallback if no champion exists
     const randomPool = [...allCountries].sort(() => Math.random() - 0.5);
 const fullList = (typeof COUNTRIES !== "undefined" && COUNTRIES.length) ? COUNTRIES : allCountries;
-const votedOnly = sorted.filter(c => c && (votes[c.name] || 0) > 0);
+const votedOnly = sorted.filter(c => c && !window.bannedCountries.includes(c.name) && (votes[c.name] || 0) > 0);
 const randPool = [...fullList]
-  .filter(c => c && !votedOnly.some(v => v.name === c.name))
+  .filter(c => c && !window.bannedCountries.includes(c.name) && !votedOnly.some(v => v.name === c.name))
   .sort(() => Math.random() - 0.5);
 lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
   const vCount = votes[c.name] || 0;
@@ -2586,7 +3183,12 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
       };
     }
   }
-
+    window.countryLossStreak = window.countryLossStreak || {};
+  window.currentRoundVoted = new Set(
+    (lineUpList || [])
+      .filter(item => item && item.country && (votes[item.country.name] || 0) > 0)
+      .map(item => item.country.name)
+  );
 assignLineUpStringColors();
   votes = {};
   lastVoterByCountry = {};
@@ -3490,6 +4092,27 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
     eliminatedCountryObj = null;
     champWins[win.name] = (champWins[win.name] || 0) + 1;
     renderTopBars();
+        if (!window.isFinalWar && win && Array.isArray(fighters)) {
+      window.countryLossStreak = window.countryLossStreak || {};
+      window.countryLossStreak[win.name] = 0;
+
+      fighters.forEach(f => {
+        const c = f && f.country;
+        if (
+          c &&
+          c.name !== win.name &&
+          window.currentRoundVoted &&
+          window.currentRoundVoted.has(c.name) &&
+          JAILABLE_COUNTRIES.includes(c.name)
+        ) {
+          window.countryLossStreak[c.name] = (window.countryLossStreak[c.name] || 0) + 1;
+          if (window.countryLossStreak[c.name] >= 3) {
+            window.countryLossStreak[c.name] = 0;
+            banCountry(c.name);
+          }
+        }
+      });
+    }
     winAnimProgress = 0;
 gameState = "ROUND_END";
     stateTimer = 6.20;
@@ -3530,6 +4153,9 @@ function convertToUSD(amount, currencyCode, amountString = "") {
 }
 
 function triggerGrandChampion() {
+  const fwWrap = document.getElementById("left-final-war-wrap");
+  if (fwWrap) fwWrap.style.display = "none";
+
   const sorted = Object.entries(champWins).sort((a, b) => b[1] - a[1]);
   const bestName = window.finalWarChampion
     ? window.finalWarChampion.name
@@ -3711,6 +4337,9 @@ function crownSvgIcon(tier) {
 }
 
 function showTopVotersHallOfFame() {
+  const fwWrap = document.getElementById("left-final-war-wrap");
+  if (fwWrap) fwWrap.style.display = "none";
+
   gameState = "HOF";
   const sortedVoters = Object.entries(window.voterTotals || {}).sort((a, b) => b[1] - a[1]);
   const listEl = document.getElementById("voter-hof-list");
@@ -4836,14 +5465,14 @@ function loop(now) {
       } else if (champSecondsLeft <= 0 && !window.finalWarQueued) {
     window.finalWarQueued = true;
 
-    const top5Winners = Object.entries(champWins || {})
-      .filter(([, wins]) => wins > 0)
+        const top5Winners = Object.entries(champWins || {})
+      .filter(([name, wins]) => wins > 0 && !window.bannedCountries.includes(name))
       .sort((a, b) => b[1] - a[1])
       .map(([name]) => getCountryByName(name))
-      .filter(c => c && c.name); // Removes any undefined/invalid country entries!
+      .filter(c => c && c.name);
 
     const fallbackPool = COUNTRIES.filter(
-      c => c && c.name && !top5Winners.some(t => t.name === c.name)
+      c => c && c.name && !window.bannedCountries.includes(c.name) && !top5Winners.some(t => t.name === c.name)
     );
     const finalPool = [...top5Winners, ...fallbackPool].slice(0, 5);
 
@@ -5313,24 +5942,30 @@ function processSuperChatPause() {
                 const chatMsg = ev.data.message || "";
                 const amt = Number(ev.data.amount || 0);
                 const curr = String(ev.data.currency || "USD").toUpperCase();
-          triggerSuperChatPause(donor, amt, curr, chatMsg);
                 const isGrandTier = (curr === "INR") ? (amt >= 250) : (amt >= 3);
                 const targetCountry = parseVote(chatMsg);
 
-                if (isGrandTier && targetCountry) {
-                  window.grandChampSuperQueue.push({
-                    country: targetCountry,
-                    donor: `${donor} (${amt} ${curr})`
-                  });
-                  showSubscriberPopup(`${donor} → ${targetCountry.name}`, "GC QUEUED 👑", false);
+                if (targetCountry && window.bannedCountries.includes(targetCountry.name)) {
+                  unbanCountry(targetCountry.name);
+                  window.nextRoundSuperQueue.push(targetCountry.name);
+                  showSubscriberPopup(`${targetCountry.name} IS RESCUED BY ${donor}`, "JAIL RESCUE 🔓", false);
                 } else {
-                  showSubscriberPopup(`${donor} (${amt} ${curr})`, "WIN NEXT ROUND 👑", false);
-                  if (chatMsg && typeof registerVote === "function") {
-                    registerVote(donor, chatMsg, true, false);
+                  triggerSuperChatPause(donor, amt, curr, chatMsg);
+                  if (isGrandTier && targetCountry) {
+                    window.grandChampSuperQueue.push({
+                      country: targetCountry,
+                      donor: `${donor} (${amt} ${curr})`
+                    });
+                    showSubscriberPopup(`${donor} → ${targetCountry.name}`, "GC QUEUED 👑", false);
+                  } else {
+                    showSubscriberPopup(`${donor} (${amt} ${curr})`, "WIN NEXT ROUND 👑", false);
+                    if (chatMsg && typeof registerVote === "function") {
+                      registerVote(donor, chatMsg, true, false);
+                    }
                   }
                 }
               }
-            }
+}
           } catch (err) {}
         }
       };
