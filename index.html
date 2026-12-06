@@ -968,6 +968,23 @@ background: transparent;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
     transform: translate(var(--currency-box-x), var(--currency-box-y));
   }
+#jail-unban-hint {
+  display: none;
+  position: absolute;
+  top: 108px;
+  right: -25px;
+  width: 152px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: 0.6px;
+  color: #facc15;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+  user-select: none;
+  z-index: 25;
+}
 
   .jail-price-cell {
     flex: 1;
@@ -1012,6 +1029,7 @@ background: transparent;
   }
 
   .fw-stack-title {
+    display: none;
     font-size: var(--fw-title-size);
     font-weight: 900;
     color: #facc15;
@@ -1160,6 +1178,7 @@ top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42
       <div class="jail-line">
         <span class="jail-side-badge is-unban"><span>UN-BAN</span></span>
         <div class="jail-currency-strip" id="jail-prices-box"></div>
+        <div id="jail-unban-hint">SUPER CHAT<br>TO<br>UN-BAN</div>
       </div>
     </div>
 
@@ -2472,6 +2491,16 @@ function renderJailUI() {
 
   slotsBox.innerHTML = slotsHTML;
   pricesBox.innerHTML = pricesHTML;
+          const unbanHint = document.getElementById("jail-unban-hint");
+  const isCeremony =
+    ["GRAND_CHAMP", "HOF"].includes(typeof gameState !== "undefined" ? gameState : "") ||
+    Boolean(document.querySelector(".overlay.active"));
+  if (unbanHint) {
+    const shouldShow = Boolean(window.bannedCountries && window.bannedCountries.length > 0 && !isCeremony);
+    unbanHint.style.setProperty("display", shouldShow ? "block" : "none", "important");
+  }
+
+
 }
 
 
@@ -2499,8 +2528,8 @@ const JAILABLE_COUNTRIES = [...PERMANENT_JAIL_COUNTRIES, ...TEMP_JAIL_COUNTRIES]
 function banCountry(countryName) {
   const c = getCountryByName(countryName);
   if (!c || !JAILABLE_COUNTRIES.includes(c.name) || window.bannedCountries.includes(c.name)) return;
-  if (window.bannedCountries.length >= 4) {
-    window.bannedCountries.shift();
+    if (window.bannedCountries.length >= 4) {
+    return;
   }
   window.bannedCountries.push(c.name);
   delete votes[c.name];
@@ -2536,42 +2565,53 @@ function unbanCountry(countryName) {
 function flashBannedCountryAlert(countryName, isTripleBlink = false) {
   const cage = document.getElementById("jail-slots-box");
   if (!cage) return;
-  const idx = window.bannedCountries.indexOf(countryName);
-  const cells = cage.querySelectorAll(".jail-cell");
-  const targetCell = idx !== -1 ? cells[idx] : null;
+
+  window._cellFlashTimers = window._cellFlashTimers || {};
+  if (window._cellFlashTimers[countryName]) {
+    window._cellFlashTimers[countryName].forEach(t => clearTimeout(t));
+  }
+  window._cellFlashTimers[countryName] = [];
 
   const triggerOnce = () => {
+    const idx = window.bannedCountries.indexOf(countryName);
+    const currentCell = idx !== -1 ? cage.querySelectorAll(".jail-cell")[idx] : null;
+
     cage.classList.remove("jail-flash-alert");
-    if (targetCell) targetCell.classList.remove("is-target-flash");
+    if (currentCell) currentCell.classList.remove("is-target-flash");
     void cage.offsetWidth;
 
     cage.classList.add("jail-flash-alert");
-    if (targetCell) targetCell.classList.add("is-target-flash");
+    if (currentCell) currentCell.classList.add("is-target-flash");
   };
 
-  clearTimeout(window._jailFlashTimer);
-  if (window._jailTripleTimers) {
-    window._jailTripleTimers.forEach(t => clearTimeout(t));
-  }
-  window._jailTripleTimers = [];
+  clearTimeout(window._cageShakeTimer);
 
-  if (isTripleBlink) {
-    // 3 consecutive red flashes + cage shakes on the exact cell (1st, 2nd, 3rd, or 4th)
-    triggerOnce();
-    window._jailTripleTimers.push(setTimeout(triggerOnce, 480));
-    window._jailTripleTimers.push(setTimeout(triggerOnce, 960));
-    window._jailFlashTimer = setTimeout(() => {
+    if (isTripleBlink) {
+    window._cellFlashTimers[countryName].push(setTimeout(triggerOnce, 20));
+    window._cellFlashTimers[countryName].push(setTimeout(triggerOnce, 500));
+    window._cellFlashTimers[countryName].push(setTimeout(triggerOnce, 980));
+    window._cellFlashTimers[countryName].push(setTimeout(() => {
+      const idx = window.bannedCountries.indexOf(countryName);
+      const currentCell = idx !== -1 ? cage.querySelectorAll(".jail-cell")[idx] : null;
+      if (currentCell) currentCell.classList.remove("is-target-flash");
+    }, 1460));
+    window._cageShakeTimer = setTimeout(() => {
       cage.classList.remove("jail-flash-alert");
-      if (targetCell) targetCell.classList.remove("is-target-flash");
-    }, 1450);
+    }, 1460);
   } else {
+
     triggerOnce();
-    window._jailFlashTimer = setTimeout(() => {
+    window._cellFlashTimers[countryName].push(setTimeout(() => {
+      const idx = window.bannedCountries.indexOf(countryName);
+      const currentCell = idx !== -1 ? cage.querySelectorAll(".jail-cell")[idx] : null;
+      if (currentCell) currentCell.classList.remove("is-target-flash");
+    }, 450));
+    window._cageShakeTimer = setTimeout(() => {
       cage.classList.remove("jail-flash-alert");
-      if (targetCell) targetCell.classList.remove("is-target-flash");
     }, 450);
   }
 }
+
 
 
 
@@ -2888,6 +2928,9 @@ function updateLiveLikes(newLikeCount) {
 
             if (targetCountry && window.bannedCountries.includes(targetCountry.name)) {
               unbanCountry(targetCountry.name);
+              window.jailWinShield = window.jailWinShield || {};
+window.jailWinShield[targetCountry.name] = 5;
+if (window.countryLossStreak) window.countryLossStreak[targetCountry.name] = 0;
               window.nextRoundSuperQueue.push(targetCountry.name);
               showSubscriberPopup(`${targetCountry.name} IS RESCUED BY ${user || "VIP"}`, "JAIL RESCUE 🔓", false);
             } else {
@@ -3011,6 +3054,8 @@ function renderTopBars() {
   const listEl = document.getElementById("top-bars-list");
   if (!listEl) return;
   const sorted = Object.entries(champWins).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const fwTitle = document.querySelector(".fw-stack-title");
+  if (fwTitle) fwTitle.style.display = sorted.length > 0 ? "block" : "none";
   listEl.innerHTML = sorted.map(([name, w], idx) => {
     const c = getCountryByName(name);
     const ringCol = NEON_PALETTE[idx % NEON_PALETTE.length];
@@ -3021,6 +3066,7 @@ function renderTopBars() {
       </div>`;
   }).join("");
 }
+
 
 function startNewChampionship() {
   const fwWrap = document.getElementById("left-final-war-wrap");
@@ -3895,6 +3941,24 @@ fighters = lineUpList.map((item, idx) => {
       bannerText = "";
   bannerSub = "";
   playDeploySweep();
+    if (!window.isFinalWar && Array.isArray(fighters)) {
+    window.countryLossStreak = window.countryLossStreak || {};
+    fighters.forEach(f => {
+      const c = f && f.country;
+      if (
+        c &&
+        window.currentRoundVoted &&
+        window.currentRoundVoted.has(c.name) &&
+        JAILABLE_COUNTRIES.includes(c.name) &&
+        (window.countryLossStreak[c.name] || 0) === 2
+      ) {
+        if (typeof showWarningPopup === "function") {
+          showWarningPopup(`${c.name} LAST CHANCE!`, "⚠️ 3RD ATTEMPT");
+        }
+      }
+    });
+  }
+
 }
 
 function distPointToSegment(px, py, x1, y1, x2, y2) {
@@ -3906,12 +3970,14 @@ function distPointToSegment(px, py, x1, y1, x2, y2) {
 }
 // 1. Add this 1 line right above function updateBattle() (line 1636):
 let cutPairCount = 0;
+const BALL_SPEED_MULT = 0.0078;
+
 function updateBattle() {
   if (!window.battleStartTime) window.battleStartTime = performance.now();
   const alive = fighters.filter(f => !f.eliminated);
   for (const f of alive) {
                   const rSafe = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
-      const baseSpeed = rSafe * 0.0075;
+      const baseSpeed = rSafe * BALL_SPEED_MULT;
       const curSpeed = Math.hypot(f.vx || 0, f.vy || 0);
       if (curSpeed > 0.001) {
         f.vx = (f.vx / curSpeed) * baseSpeed;
@@ -4032,6 +4098,25 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
           stateTimer = 1.2;
         }
       playEliminationSound();
+                      if (
+          !window.isFinalWar &&
+          window.currentRoundVoted &&
+          window.currentRoundVoted.has(enemy.country.name) &&
+          JAILABLE_COUNTRIES.includes(enemy.country.name)
+        ) {
+          window.jailWinShield = window.jailWinShield || {};
+          if ((window.jailWinShield[enemy.country.name] || 0) > 0) {
+            // Protected by 5-Win Shield — no strike added!
+          } else {
+            window.countryLossStreak = window.countryLossStreak || {};
+            window.countryLossStreak[enemy.country.name] = (window.countryLossStreak[enemy.country.name] || 0) + 1;
+            if (window.countryLossStreak[enemy.country.name] >= 3) {
+              window.countryLossStreak[enemy.country.name] = 0;
+              banCountry(enemy.country.name);
+            }
+          }
+        }
+
       }
     }
   }
@@ -4052,7 +4137,7 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
 
           // Keep exact uniform speed right away so balls never stall or mismatch on clash
           const rSafe = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
-          const exactSpd = rSafe * 0.0068;
+          const exactSpd = rSafe * BALL_SPEED_MULT;
           [a, b].forEach(ball => {
             const s = Math.hypot(ball.vx, ball.vy);
             const ang = s > 0.01 ? Math.atan2(ball.vy, ball.vx) : Math.random() * Math.PI * 2;
@@ -4068,7 +4153,7 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
 
   // Lock ALL balls to 100% identical speed every single frame
   const rSafeAll = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
-  const TARGET_SPEED = rSafeAll * 0.0075;
+  const TARGET_SPEED = rSafeAll * BALL_SPEED_MULT;
   for (const f of alive) {
     const curSpd = Math.hypot(f.vx, f.vy);
     if (curSpd > 0.001) {
@@ -4092,27 +4177,16 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
     eliminatedCountryObj = null;
     champWins[win.name] = (champWins[win.name] || 0) + 1;
     renderTopBars();
-        if (!window.isFinalWar && win && Array.isArray(fighters)) {
+                  if (!window.isFinalWar && win) {
       window.countryLossStreak = window.countryLossStreak || {};
       window.countryLossStreak[win.name] = 0;
 
-      fighters.forEach(f => {
-        const c = f && f.country;
-        if (
-          c &&
-          c.name !== win.name &&
-          window.currentRoundVoted &&
-          window.currentRoundVoted.has(c.name) &&
-          JAILABLE_COUNTRIES.includes(c.name)
-        ) {
-          window.countryLossStreak[c.name] = (window.countryLossStreak[c.name] || 0) + 1;
-          if (window.countryLossStreak[c.name] >= 3) {
-            window.countryLossStreak[c.name] = 0;
-            banCountry(c.name);
-          }
-        }
-      });
+      window.jailWinShield = window.jailWinShield || {};
+      if ((window.jailWinShield[win.name] || 0) > 0) {
+        window.jailWinShield[win.name]--;
+      }
     }
+
     winAnimProgress = 0;
 gameState = "ROUND_END";
     stateTimer = 6.20;
@@ -4176,6 +4250,7 @@ function triggerGrandChampion() {
     return `<div>${c.flag} <b>${c.name}</b><br><span style="color:#94a3b8">${entry[1]} WINS</span></div>`;
   }).join("");
   document.getElementById("gc-overlay").classList.add("active");
+  renderJailUI();
   playFanfare();
   speakVoice(`Congratulations to our new Grand Champion, ${gc.name}!`);
   setTimeout(() => {
@@ -4401,11 +4476,13 @@ function showTopVotersHallOfFame() {
   }, TV_CELEBRATION_MS);
 
   const totalTimeMs = TV_CELEBRATION_MS + TV_VOICE_MS + TV_AFTER_PAUSE_MS;
-  setTimeout(() => {
+    setTimeout(() => {
     document.getElementById("voter-hof-overlay").classList.remove("active");
     startNewChampionship();
+    renderJailUI();
   }, totalTimeMs);
 }
+
 
 
 
@@ -5593,6 +5670,21 @@ setTimeout(lockBgToWheel, 300);
     color: #ffffff;
     text-shadow: 0 1px 4px #000;
   }
+    #sub-alert-banner.is-warning {
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.98), rgba(15, 5, 5, 0.98)) !important;
+    border: 2.5px solid #facc15 !important;
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 0 10px rgba(250, 204, 21, 0.7) !important;
+    animation: warnBannerPulse 0.45s infinite alternate;
+  }
+  #sub-alert-banner.is-warning .sub-badge {
+    background: #facc15 !important;
+    color: #991b1b !important;
+  }
+  @keyframes warnBannerPulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.06); }
+  }
+
 </style>
 
 <div id="sub-alert-banner">
@@ -5868,11 +5960,15 @@ function processSuperChatPause() {
 
 
 
-  function showSubscriberPopup(username, badgeText = "NEW SUB ❤️", announce = true) {
+    function showSubscriberPopup(username, badgeText = "NEW SUB ❤️", announce = true, isWarning = false) {
     const cleanName = String(username || "Viewer").trim();
     if (!cleanName) return;
-    subAlertQueue.push({ name: cleanName, badge: badgeText, announce });
+    subAlertQueue.push({ name: cleanName, badge: badgeText, announce, isWarning });
     processSubAlertQueue();
+  }
+
+  function showWarningPopup(text, badgeText = "⚠️ 3RD ATTEMPT") {
+    showSubscriberPopup(text, badgeText, false, true);
   }
 
   function processSubAlertQueue() {
@@ -5890,23 +5986,38 @@ function processSuperChatPause() {
     const badgeEl = banner ? banner.querySelector(".sub-badge") : null;
 
     if (banner && nameEl) {
+      if (item.isWarning) {
+        banner.classList.add("is-warning");
+        if (typeof playTone === "function") {
+          playTone(580, 0.14, "sawtooth", 0.22);
+          setTimeout(() => playTone(440, 0.18, "sawtooth", 0.22), 140);
+        }
+      } else {
+        banner.classList.remove("is-warning");
+        if (typeof playTone === "function") playTone(880, 0.18, "triangle", 0.25);
+      }
+
       if (badgeEl) badgeEl.textContent = item.badge;
       nameEl.textContent = item.name;
       banner.classList.add("show");
-      if (typeof playTone === "function") playTone(880, 0.18, "triangle", 0.25);
+
       if (item.announce && typeof speakVoice === "function") {
         speakVoice(`Thank you for subscribing, ${item.name}!`);
       }
     }
 
     setTimeout(() => {
-      if (banner) banner.classList.remove("show");
+      if (banner) {
+        banner.classList.remove("show");
+        setTimeout(() => banner.classList.remove("is-warning"), 360);
+      }
       setTimeout(() => {
         subAlertShowing = false;
         processSubAlertQueue();
       }, 400);
     }, 3800);
   }
+
 
   (function connectStreamElementsNative() {
     if (!SE_JWT_TOKEN) return;
@@ -5947,6 +6058,9 @@ function processSuperChatPause() {
 
                 if (targetCountry && window.bannedCountries.includes(targetCountry.name)) {
                   unbanCountry(targetCountry.name);
+                  window.jailWinShield = window.jailWinShield || {};
+window.jailWinShield[targetCountry.name] = 5;
+if (window.countryLossStreak) window.countryLossStreak[targetCountry.name] = 0;
                   window.nextRoundSuperQueue.push(targetCountry.name);
                   showSubscriberPopup(`${targetCountry.name} IS RESCUED BY ${donor}`, "JAIL RESCUE 🔓", false);
                 } else {
