@@ -2495,13 +2495,22 @@ function renderJailUI() {
   const isCeremony =
     ["GRAND_CHAMP", "HOF"].includes(typeof gameState !== "undefined" ? gameState : "") ||
     Boolean(document.querySelector(".overlay.active"));
-  if (unbanHint) {
+    if (unbanHint) {
     const shouldShow = Boolean(window.bannedCountries && window.bannedCountries.length > 0 && !isCeremony);
     unbanHint.style.setProperty("display", shouldShow ? "block" : "none", "important");
   }
-
-
+      const jailSignature = (window.bannedCountries || []).join(",");
+  if (window._lastSyncedJailSig !== jailSignature) {
+    window._lastSyncedJailSig = jailSignature;
+    if (window.activeWs && window.activeWs.readyState === WebSocket.OPEN) {
+      window.activeWs.send(JSON.stringify({ type: "banned", banned: window.bannedCountries || [] }));
+    }
+  }
 }
+
+
+
+
 
 
 renderJailUI();
@@ -2905,9 +2914,16 @@ function updateLiveLikes(newLikeCount) {
     clearTimeout(reconnectTimer);
     if (activeWs && (activeWs.readyState === WebSocket.OPEN || activeWs.readyState === WebSocket.CONNECTING)) return;
     try {
-      const ws = new WebSocket("ws://127.0.0.1:8765");
-      activeWs = ws;
-      ws.onopen = () => { if (activeWs === ws) updateDot(true); };
+         const ws = new WebSocket("ws://127.0.0.1:8765");
+   activeWs = ws;
+   window.activeWs = ws;
+          ws.onopen = () => {
+      if (activeWs === ws) {
+        updateDot(true);
+        window._lastSyncedJailSig = null;
+        if (typeof renderJailUI === "function") renderJailUI();
+      }
+    };
       ws.onmessage = (e) => {
         if (activeWs === ws) updateDot(true);
         try {
@@ -2917,7 +2933,7 @@ function updateLiveLikes(newLikeCount) {
                     const user = data.user || data.author || data.name || "Viewer";
           const text = data.message || data.text || data.msg || "";
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
-          const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
+         const isMod = Boolean(data.isMod || data.isOwner);
 
                     if (isSuper) {
             const amt = Number(data.amount || 0);
