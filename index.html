@@ -2449,17 +2449,25 @@ function parseVotesList(text) {
   if (raw.includes("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC73\uDB40\uDC63\uDB40\uDC74\uDB40\uDC7F")) addUnique(getCountryByName("SCOTLAND"));
   if (raw.includes("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC77\uDB40\uDC6C\uDB40\uDC73\uDB40\uDC7F")) addUnique(getCountryByName("WALES"));
 
-  // 3. Detect pytchat flag shortcodes (e.g., :flag_in:, :england:)
-  const shortcodes = raw.match(/:[a-z0-9_+-]+:/gi) || [];
+  // 3. Detect pytchat flag shortcodes (:flag_in: OR :Bosnia_&_Herzegovina: / :Nepal:)
+  const shortcodes = raw.match(/:[a-z0-9_&+-]+:/gi) || [];
   for (const sc of shortcodes) {
     const m = sc.match(/^:flag_([a-z]{2}):$/i);
-    if (m) addUnique(COUNTRIES.find(c => c.code === m[1].toLowerCase()));
-    else if (/^:england:$/i.test(sc)) addUnique(getCountryByName("ENGLAND"));
-    else if (/^:scotland:$/i.test(sc)) addUnique(getCountryByName("SCOTLAND"));
-    else if (/^:wales:$/i.test(sc)) addUnique(getCountryByName("WALES"));
+    if (m) {
+      addUnique(COUNTRIES.find(c => c.code === m[1].toLowerCase()));
+    } else {
+      const cleanSc = sc.replace(/:/g, "").replace(/[_&+-]+/g, " ").toLowerCase().trim();
+      if (/^england$/i.test(cleanSc)) addUnique(getCountryByName("ENGLAND"));
+      else if (/^scotland$/i.test(cleanSc)) addUnique(getCountryByName("SCOTLAND"));
+      else if (/^wales$/i.test(cleanSc)) addUnique(getCountryByName("WALES"));
+      else {
+        const byAlias = COUNTRIES.find(c => c.aliases.includes(cleanSc) || c.name.toLowerCase() === cleanSc);
+        if (byAlias) addUnique(byAlias);
+      }
+    }
   }
 
-  const clean = raw.replace(/:[a-z0-9_+-]+:/gi, " ").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+  const clean = raw.replace(/:[a-z0-9_&+-]+:/gi, " ").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
   if (!clean) return found;
 
   const BLOCKED = new Set(["can", "in", "no", "me", "to", "so", "my", "it", "id", "do", "hi", "go", "is", "am", "an", "as", "at", "be", "by", "he", "if", "of", "on", "or", "up", "we"]);
@@ -2501,22 +2509,26 @@ window.recentVoteFeed = window.recentVoteFeed || [];
 window.noDeathCountries = window.noDeathCountries || new Set();
 window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
 const COUNTRY_JAIL_PRICES = {
-  "INDIA": "₹100", "PAKISTAN": "Rs250", "BANGLADESH": "৳200", "NEPAL": "Rs250", "SRI LANKA": "Rs500",
-  "USA": "$2", "CANADA": "CA$3", "AUSTRALIA": "A$3", "NEW ZEALAND": "NZ$3", "SINGAPORE": "S$3",
-  "ENGLAND": "£2", "SCOTLAND": "£2", "WALES": "£2",
-  "FRANCE": "€2", "GERMANY": "€2", "SPAIN": "€2", "ITALY": "€2", "NETHERLANDS": "€2",
-  "PORTUGAL": "€2", "BELGIUM": "€2", "IRELAND": "€2", "AUSTRIA": "€2", "GREECE": "€2", "FINLAND": "€2",
-  "JAPAN": "¥200", "SOUTH KOREA": "₩2000", "CHINA": "¥15", "TAIWAN": "NT$60", "HONG KONG": "HK$15",
-  "UAE": "AED 5", "SAUDI ARABIA": "SAR 5", "QATAR": "QAR 5", "KUWAIT": "KWD 1", "OMAN": "OMR 1", "BAHRAIN": "BHD 1",
-  "BRAZIL": "R$10", "MEXICO": "MX$35", "ARGENTINA": "$2", "COLOMBIA": "COP 8K", "CHILE": "CLP 2K", "PERU": "S/8",
-  "INDONESIA": "Rp30K", "MALAYSIA": "RM10", "PHILIPPINES": "₱100", "THAILAND": "฿60", "VIETNAM": "₫50K",
-  "TURKEY": "₺60", "RUSSIA": "₽150", "UKRAINE": "₴80", "POLAND": "zł8", "SWEDEN": "20 kr", "NORWAY": "20 kr",
-  "SWITZERLAND": "CHF 2", "SOUTH AFRICA": "R35", "NIGERIA": "₦2500", "EGYPT": "E£90", "MOROCCO": "MAD 20", "KENYA": "KSh 250"
+  // 25 Carry-Over Countries
+  "INDIA": "₹40", "ARGENTINA": "ARS 2000", "BANGLADESH": "৳120", "BELGIUM": "€1",
+  "BRAZIL": "R$6", "CANADA": "CA$1", "CHINA": "¥7", "ENGLAND": "£1",
+  "FRANCE": "€1", "GERMANY": "€1", "INDONESIA": "Rp18K", "JAPAN": "¥160",
+  "MEXICO": "MX$20", "NORTH KOREA": "₩900", "PORTUGAL": "€1", "RUSSIA": "₽100",
+  "SAUDI ARABIA": "SAR 4", "SOUTH AFRICA": "R17", "SOUTH KOREA": "₩1400", "SPAIN": "€1",
+  "SRI LANKA": "Rs300", "THAILAND": "฿34", "TURKEY": "₺35", "UK": "£1", "USA": "$1",
+
+  // 25 Temporary Countries
+  "AFGHANISTAN": "؋70", "AUSTRALIA": "A$2", "COLOMBIA": "COP 3500", "EGYPT": "E£50",
+  "FINLAND": "€1", "GREECE": "€1", "IRAN": "IRR 42K", "IRAQ": "IQD 1300",
+  "ITALY": "€1", "MALAYSIA": "RM4", "MOROCCO": "MAD 10", "NEPAL": "Rs140",
+  "NETHERLANDS": "€1", "NEW ZEALAND": "NZ$2", "NIGERIA": "₦1600", "PAKISTAN": "Rs280",
+  "PALESTINE": "₪4", "PERU": "S/4", "PHILIPPINES": "₱60", "POLAND": "zł4",
+  "SCOTLAND": "£1", "SINGAPORE": "S$1", "UAE": "AED 4", "UKRAINE": "₴42", "VIETNAM": "₫25K"
 };
 
 function getJailCurrencyForCountry(countryName) {
   const key = String(countryName || "").toUpperCase().trim();
-  return COUNTRY_JAIL_PRICES[key] || "$2";
+  return COUNTRY_JAIL_PRICES[key] || "$1";
 }
 
 window.bannedCountries = window.bannedCountries || [];
@@ -2540,7 +2552,9 @@ function renderJailUI() {
           </div>
         </div>
         <div class="jail-ladder-bar"></div>`;
-      pricesHTML += `<div class="jail-price-cell">${getJailCurrencyForCountry(c.name)}</div>`;
+      const pTxt = getJailCurrencyForCountry(c.name);
+const pSize = pTxt.length >= 8 ? "6.8px" : (pTxt.length >= 6 ? "7.8px" : "9.5px");
+pricesHTML += `<div class="jail-price-cell" style="font-size:${pSize};letter-spacing:-0.2px;">${pTxt}</div>`;
     } else {
       slotsHTML += `
         <div class="jail-cell"></div>
