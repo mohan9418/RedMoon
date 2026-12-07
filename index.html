@@ -1282,7 +1282,7 @@ const COUNTRIES = [
   { name: "FRANCE", code: "fr", flag: "🇫🇷", color: "#38bdf8", aliases: ["france", "fra", "francia"] },
   { name: "GERMANY", code: "de", flag: "🇩🇪", color: "#eab308", aliases: ["germany", "ger", "deutschland", "alemania"] },
   { name: "TURKEY", code: "tr", flag: "🇹🇷", color: "#e11d48", aliases: ["turkey", "turkiye", "tur", "turquia"] },
-  { name: "CANADA", code: "ca", flag: "🇨🇦", color: "#f87171", aliases: ["canada", "can"] },
+  { name: "CANADA", code: "ca", flag: "🇨🇦", color: "#f87171", aliases: ["canada", "cana"] },
   { name: "ARGENTINA", code: "ar", flag: "🇦🇷", color: "#38bdf8", aliases: ["argentina", "arg"] },
   { name: "MEXICO", code: "mx", flag: "🇲🇽", color: "#16a34a", aliases: ["mexico", "mex", "mejico"] },
   { name: "INDONESIA", code: "id", flag: "🇮🇩", color: "#fb7185", aliases: ["indonesia", "indo", "idn"] },
@@ -1321,7 +1321,7 @@ const COUNTRIES = [
   { name: "UZBEKISTAN", code: "uz", flag: "🇺🇿", color: "#22d3ee", aliases: ["uzbekistan", "uzb"] },
   { name: "AFGHANISTAN", code: "af", flag: "🇦🇫", color: "#16a34a", aliases: ["afghanistan", "afg", "afganistan"] },
   { name: "ALBANIA", code: "al", flag: "🇦🇱", color: "#dc2626", aliases: ["albania", "alb"] },
-  { name: "ANDORRA", code: "ad", flag: "🇦🇩", color: "#2563eb", aliases: ["andorra", "and"] },
+  { name: "ANDORRA", code: "ad", flag: "🇦🇩", color: "#2563eb", aliases: ["andorra", "ando"] },
   { name: "ANGOLA", code: "ao", flag: "🇦🇴", color: "#dc2626", aliases: ["angola", "ago"] },
   { name: "ARMENIA", code: "am", flag: "🇦🇲", color: "#f97316", aliases: ["armenia", "arm"] },
   { name: "ARUBA", code: "aw", flag: "🇦🇼", color: "#38bdf8", aliases: ["aruba", "aru"] },
@@ -2427,16 +2427,76 @@ function spawnConfetti() {
 function getCountryByName(name) {
   return COUNTRIES.find(c => c.name === name) || COUNTRIES[0];
 }
-function parseVote(text) {
-  const clean = text.toLowerCase().replace(/[^a-z\s]/g, "").trim();
-  if (!clean) return null;
-  for (const c of COUNTRIES) {
-    for (const a of c.aliases) {
-      if (clean === a || clean.split(/\s+/).includes(a)) return c;
+function parseVotesList(text) {
+  const raw = String(text || "");
+  if (!raw.trim()) return [];
+  const found = [];
+  const addUnique = (c) => { if (c && !found.some(x => x.name === c.name)) found.push(c); };
+
+  // 1. Extract true Unicode flag pairs (prevents 🇮🇳🇮🇳 from falsely matching 🇳🇮 in the middle!)
+  const flagPairs = raw.match(/(?:\uD83C[\uDDE6-\uDDFF]){2}/g) || [];
+  for (const pair of flagPairs) {
+    const code = String.fromCharCode(
+      pair.codePointAt(0) - 0x1F1E6 + 97,
+      pair.codePointAt(2) - 0x1F1E6 + 97
+    );
+    const byCode = COUNTRIES.find(c => c.code === code);
+    if (byCode) addUnique(byCode);
+  }
+
+  // 2. Detect UK subdivision flags (England, Scotland, Wales)
+  if (raw.includes("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F")) addUnique(getCountryByName("ENGLAND"));
+  if (raw.includes("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC73\uDB40\uDC63\uDB40\uDC74\uDB40\uDC7F")) addUnique(getCountryByName("SCOTLAND"));
+  if (raw.includes("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC77\uDB40\uDC6C\uDB40\uDC73\uDB40\uDC7F")) addUnique(getCountryByName("WALES"));
+
+  // 3. Detect pytchat flag shortcodes (e.g., :flag_in:, :england:)
+  const shortcodes = raw.match(/:[a-z0-9_+-]+:/gi) || [];
+  for (const sc of shortcodes) {
+    const m = sc.match(/^:flag_([a-z]{2}):$/i);
+    if (m) addUnique(COUNTRIES.find(c => c.code === m[1].toLowerCase()));
+    else if (/^:england:$/i.test(sc)) addUnique(getCountryByName("ENGLAND"));
+    else if (/^:scotland:$/i.test(sc)) addUnique(getCountryByName("SCOTLAND"));
+    else if (/^:wales:$/i.test(sc)) addUnique(getCountryByName("WALES"));
+  }
+
+  const clean = raw.replace(/:[a-z0-9_+-]+:/gi, " ").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return found;
+
+  const BLOCKED = new Set(["can", "in", "no", "me", "to", "so", "my", "it", "id", "do", "hi", "go", "is", "am", "an", "as", "at", "be", "by", "he", "if", "of", "on", "or", "up", "we"]);
+  const CONNECTORS = new Set(["and", "vs", "v", "or"]);
+  if (BLOCKED.has(clean)) return [];
+
+  if (!window._sortedAliasList) {
+    window._sortedAliasList = [];
+    for (const c of COUNTRIES) {
+      for (const a of c.aliases) {
+        if (!BLOCKED.has(a)) window._sortedAliasList.push({ alias: a, country: c });
+      }
+    }
+    window._sortedAliasList.sort((a, b) => b.alias.length - a.alias.length);
+  }
+
+  let remaining = ` ${clean} `;
+  const textCountries = [];
+  for (const entry of window._sortedAliasList) {
+    const rx = new RegExp(`(?:^|\\s)${entry.alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "g");
+    if (rx.test(remaining)) {
+      textCountries.push(entry.country);
+      remaining = remaining.replace(rx, " ");
     }
   }
-  return null;
+  if (remaining.trim().split(/\s+/).filter(w => w && !CONNECTORS.has(w)).length > 0) return [];
+  for (const c of textCountries) addUnique(c);
+  return found;
 }
+
+
+// Keep single-country helper for Super Chats & Owner/Mod commands
+function parseVote(text) {
+  const list = parseVotesList(text);
+  return list.length > 0 ? list[0] : null;
+}
+
 window.recentVoteFeed = window.recentVoteFeed || [];
 window.noDeathCountries = window.noDeathCountries || new Set();
 window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
@@ -2635,13 +2695,15 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
   const cleanMsg = String(message || "").trim();
   if (!cleanMsg) return;
 
-  const exactWinCountry = checkExactWinCommand(cleanMsg);
-  const country = exactWinCountry || parseVote(cleanMsg);
-    if (isOwnerOrMod && /^reset\s*jail$/i.test(cleanMsg)) {
+  if (isOwnerOrMod && /^reset\s*jail$/i.test(cleanMsg)) {
     resetJail();
     return;
   }
-  if (!country) return;
+
+  const exactWinCountry = checkExactWinCommand(cleanMsg);
+  const countriesList = exactWinCountry ? [exactWinCountry] : parseVotesList(cleanMsg);
+  if (!countriesList || countriesList.length === 0) return;
+  const country = countriesList[0];
 
   if (isOwnerOrMod) {
     if (/\bban$/i.test(cleanMsg) && !/\bunban$/i.test(cleanMsg)) {
@@ -2654,39 +2716,40 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
     }
   }
 
-  if (window.bannedCountries.includes(country.name)) {
-    if (isSuperChat) {
-      unbanCountry(country.name);
-      window.nextRoundSuperQueue.push(country.name);
-    } else {
-      flashBannedCountryAlert(country.name);
-      return;
+  for (const c of countriesList) {
+    if (window.bannedCountries.includes(c.name)) {
+      if (isSuperChat) {
+        unbanCountry(c.name);
+        window.nextRoundSuperQueue.push(c.name);
+      } else {
+        flashBannedCountryAlert(c.name);
+        continue;
+      }
+    }
+
+    if (isSuperChat || (exactWinCountry && isOwnerOrMod)) {
+      window.nextRoundSuperQueue.push(c.name);
+    }
+
+    votes[c.name] = (votes[c.name] || 0) + 1;
+    lastVoterByCountry[c.name] = user || "Viewer";
+
+    window.recentVoteFeed.unshift({
+      code: c.code,
+      name: c.name,
+      user: user || "Viewer"
+    });
+    if (window.recentVoteFeed.length > 5) {
+      window.recentVoteFeed.pop();
+    }
+
+    updateTopVoterBoard(user || "Viewer");
+    if ((window.totalStreamVotes || 0) > 0 && window.totalStreamVotes % 10 === 0) {
+      window.arenaGoldPulseUntil = Date.now() + 900;
     }
   }
 
-  // Save Super Chat or exact "[Country] Win" for the NEXT round only (never affects current battle)
-  if (isSuperChat || (exactWinCountry && isOwnerOrMod)) {
-  window.nextRoundSuperQueue.push(country.name);
-}
-
-  votes[country.name] = (votes[country.name] || 0) + 1;
-  
-  lastVoterByCountry[country.name] = user || "Viewer";
-
-  window.recentVoteFeed.unshift({
-    code: country.code,
-    name: country.name,
-    user: user || "Viewer"
-  });
-  if (window.recentVoteFeed.length > 5) {
-    window.recentVoteFeed.pop();
-  }
   renderVoteUI();
-  updateTopVoterBoard(user || "Viewer");
-    if ((window.totalStreamVotes || 0) > 0 && window.totalStreamVotes % 10 === 0) {
-    window.arenaGoldPulseUntil = Date.now() + 900;
-  }
-
 }
 
 
@@ -2891,17 +2954,63 @@ function updateTopVoterBoard(voterName) {
 }
 
 let lastKnownLikes = null;
+let targetStreamLikes = null;
+let likeTickerTimer = null;
+window.jailLikesStart = null;
+
+function applySingleLikeStep(count) {
+  const el = document.getElementById("total-stream-likes-num");
+  if (el) el.textContent = count.toLocaleString();
+
+  if (lastKnownLikes !== null && count > lastKnownLikes) {
+    window.arenaRedPulseUntil = Date.now() + 450;
+  }
+  lastKnownLikes = count;
+
+  // Check 20-like jail goal on every single +1 tick
+  if (window.bannedCountries && window.bannedCountries.length > 0) {
+    if (window.jailLikesStart === null) {
+      window.jailLikesStart = count;
+    }
+    if (count - window.jailLikesStart >= 20) {
+      window.jailLikesStart = null;
+      resetJail();
+      if (typeof showSubscriberPopup === "function") {
+        showSubscriberPopup("20 LIKES REACHED! JAIL RESET!", "JAILBREAK 🔓", false);
+      }
+    }
+  } else {
+    window.jailLikesStart = null;
+  }
+}
+
 function updateLiveLikes(newLikeCount) {
   const clean = String(newLikeCount ?? "").replace(/[^0-9]/g, "");
   if (!clean) return;
-  const count = Number(clean);
-  const el = document.getElementById("total-stream-likes-num");
-  if (el) el.textContent = count.toLocaleString();
-  if (lastKnownLikes !== null && count > lastKnownLikes) {
-    window.arenaRedPulseUntil = Date.now() + 900;
+  const incoming = Number(clean);
+
+  // First sync on stream start sets initial value immediately
+  if (lastKnownLikes === null) {
+    targetStreamLikes = incoming;
+    applySingleLikeStep(incoming);
+    return;
   }
-  lastKnownLikes = count;
+
+  // Only move upward (ignore stale lower cache responses)
+  if (incoming <= (targetStreamLikes ?? lastKnownLikes)) return;
+  targetStreamLikes = incoming;
+
+  if (likeTickerTimer) return;
+  likeTickerTimer = setInterval(() => {
+    if (lastKnownLikes < targetStreamLikes) {
+      applySingleLikeStep(lastKnownLikes + 1);
+    } else {
+      clearInterval(likeTickerTimer);
+      likeTickerTimer = null;
+    }
+  }, 350); // +1 like every 0.35s (adjust 250 = faster, 500 = slower)
 }
+
 
 (function listenToTermux() {
   let activeWs = null;
@@ -3986,7 +4095,7 @@ function distPointToSegment(px, py, x1, y1, x2, y2) {
 }
 // 1. Add this 1 line right above function updateBattle() (line 1636):
 let cutPairCount = 0;
-const BALL_SPEED_MULT = 0.0078;
+const BALL_SPEED_MULT = 0.0082;
 
 function updateBattle() {
   if (!window.battleStartTime) window.battleStartTime = performance.now();
@@ -4006,7 +4115,7 @@ function updateBattle() {
 
       const speedMult = (Array.isArray(alive) && alive.length === 2) ? 1.75 : 1.0;
       const rawDt = (typeof window.gameDt === "number" && window.gameDt > 0) ? window.gameDt : 0.0166;
-      const dtScale = Math.min(rawDt, 0.033) * 62;
+      const dtScale = Math.min(rawDt, 0.10) * 62;
       f.x += f.vx * speedMult * dtScale;
       f.y += f.vy * speedMult * dtScale;
       const dx = f.x - CX;
@@ -4786,9 +4895,26 @@ ctx.restore();
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
-  ctx.font = "900 12px Arial Black, sans-serif";
-  ctx.fillText("LIKE ❤️ = BOOST COUNTRY", CX, CY - ARENA_R * 0.76);
+      const hasJailed = Array.isArray(window.bannedCountries) && window.bannedCountries.length > 0;
+  if (hasJailed) {
+    const curLikes = typeof lastKnownLikes === "number" ? lastKnownLikes : 0;
+    if (window.jailLikesStart === null) window.jailLikesStart = curLikes;
+    const likesEarned = Math.min(20, Math.max(0, curLikes - window.jailLikesStart));
+    const stackY = CY - ARENA_R * 0.66;
+
+    ctx.fillStyle = "rgba(250, 204, 21, 0.82)";
+    ctx.font = "900 13.5px Arial Black, sans-serif";
+
+    ctx.textBaseline = "bottom";
+    ctx.fillText("Double-Tap", CX, stackY -2);
+
+    ctx.textBaseline = "top";
+    ctx.fillText(`Reset Jail — ${likesEarned}/20 LIKES❤️`, CX, stackY +2);
+
+    ctx.textBaseline = "middle";
+  } else {
+    window.jailLikesStart = null;
+  }
   ctx.fillStyle = "rgba(255,255,255,0.18)";
   ctx.font = "900 22px Arial Black, sans-serif";
   ctx.fillText("@RedMoon", CX, CY);
@@ -5416,7 +5542,7 @@ function loop(now) {
     requestAnimationFrame(loop);
     return;
   }
-    const rawDt = Math.min((now - lastTime) / 1000, 0.033);
+    const rawDt = Math.min((now - lastTime) / 1000, 0.10);
   window.gameDt = rawDt;
   const dt = rawDt;
   lastTime = now;
