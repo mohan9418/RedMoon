@@ -2253,67 +2253,7 @@ function playCrispCutSound(ballIndex) {
     playGlassyMetallicNote(ctx, phrase[i].f, now + phrase[i].t);
   }
 }
-let ytPollTimer = null;
-let ytNextPageToken = "";
-let ytLiveChatId = "";
 
-function openSetup() {
-  document.getElementById("api-key-input").value = localStorage.getItem("rm_yt_key") || "";
-  document.getElementById("video-id-input").value = localStorage.getItem("rm_yt_vid") || "";
-  document.getElementById("yt-modal").classList.add("open");
-}
-function closeSetup() { document.getElementById("yt-modal").classList.remove("open"); }
-function testVote() {
-  const inp = document.getElementById("test-vote-input");
-  if (inp.value.trim()) {
-    registerVote("RedMoon", inp.value.trim());
-    document.getElementById("yt-log").textContent = "Vote added: " + inp.value;
-    inp.value = "";
-  }
-}
-async function connectYouTubeLive() {
-  const apiKey = document.getElementById("api-key-input").value.trim();
-  const videoId = document.getElementById("video-id-input").value.trim();
-  const log = document.getElementById("yt-log");
-  if (!apiKey || !videoId) { log.textContent = "Enter both API Key and Video ID."; return; }
-  localStorage.setItem("rm_yt_key", apiKey);
-  localStorage.setItem("rm_yt_vid", videoId);
-  log.textContent = "Connecting to YouTube Live Chat...";
-  try {
-    const res = await fetch(`https://googleapis.com{videoId}&key=${apiKey}`);
-    const data = await res.json();
-    if (!data.items || !data.items.length || !data.items.liveStreamingDetails?.activeLiveChatId) {
-      log.textContent = "Stream not live yet or invalid Video ID / API Key.";
-      return;
-    }
-    ytLiveChatId = data.items.liveStreamingDetails.activeLiveChatId;
-    ytNextPageToken = "";
-    log.textContent = "CONNECTED!";
-    setTimeout(closeSetup, 600);
-    if (ytPollTimer) clearTimeout(ytPollTimer);
-    pollYouTubeChat(apiKey);
-  } catch (err) {
-    log.textContent = "Network error: " + err.message;
-  }
-}
-
-async function pollYouTubeChat(apiKey) {
-  try {
-    let url = `https://googleapis.com{ytLiveChatId}&part=snippet,authorDetails&key=${apiKey}`;
-    if (ytNextPageToken) url += `&pageToken=${ytNextPageToken}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.items) {
-      for (const item of data.items) {
-        registerVote(item.authorDetails?.displayName || "Viewer", item.snippet?.displayMessage || "");
-      }
-      ytNextPageToken = data.nextPageToken || ytNextPageToken;
-    }
-    ytPollTimer = setTimeout(() => pollYouTubeChat(apiKey), Math.max(data.pollingIntervalMillis || 2500, 2000));
-  } catch (e) {
-    ytPollTimer = setTimeout(() => pollYouTubeChat(apiKey), 4000);
-  }
-}
 
 let hallOfFame = {};
 let champWins = {};
@@ -2510,7 +2450,7 @@ window.noDeathCountries = window.noDeathCountries || new Set();
 window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
 const COUNTRY_JAIL_PRICES = {
   // 25 Carry-Over Countries
-  "INDIA": "₹40", "ARGENTINA": "ARS 2000", "BANGLADESH": "৳120", "BELGIUM": "€1",
+  "AZERBAIJAN": "₼2", "ARGENTINA": "ARS 2000", "BANGLADESH": "৳120", "BELGIUM": "€1",
   "BRAZIL": "R$6", "CANADA": "CA$1", "CHINA": "¥7", "ENGLAND": "£1",
   "FRANCE": "€1", "GERMANY": "€1", "INDONESIA": "Rp18K", "JAPAN": "¥160",
   "MEXICO": "MX$20", "NORTH KOREA": "₩900", "PORTUGAL": "€1", "RUSSIA": "₽100",
@@ -2590,8 +2530,8 @@ pricesHTML += `<div class="jail-price-cell" style="font-size:${pSize};letter-spa
 renderJailUI();
 // ===== 25 CARRY-OVER COUNTRIES (STAY JAILED AFTER FINAL WAR UNTIL RESCUED OR RESET) =====
 const PERMANENT_JAIL_COUNTRIES = [
-  "ARGENTINA", "BANGLADESH", "BELGIUM", "BRAZIL", "CANADA",
-  "CHINA", "ENGLAND", "FRANCE", "GERMANY", "INDIA",
+  "ARGENTINA", "AZERBAIJAN", "BANGLADESH", "BELGIUM", "BRAZIL", "CANADA",
+  "CHINA", "ENGLAND", "FRANCE", "GERMANY",
   "INDONESIA", "JAPAN", "MEXICO", "NORTH KOREA", "PORTUGAL",
   "RUSSIA", "SAUDI ARABIA", "SOUTH AFRICA", "SOUTH KOREA", "SPAIN",
   "SRI LANKA", "THAILAND", "TURKEY", "UK", "USA"
@@ -3401,9 +3341,9 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
       .map(item => item.country.name)
   );
 assignLineUpStringColors();
-  // Only consume votes for countries that actually entered this round (keep all other votes!)
+   // Consume votes for ALL countries entering this round (including the champion!)
   for (const item of lineUpList) {
-    if (item && item.country && !item.isChamp) {
+    if (item && item.country) {
       delete votes[item.country.name];
       delete lastVoterByCountry[item.country.name];
     }
