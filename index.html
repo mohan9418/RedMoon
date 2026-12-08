@@ -2766,7 +2766,7 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
         : null;
 
     if (activeBall) {
-      activeBall.speedBoostUntil = performance.now() + 5000;
+      activeBall.speedBoostUntil = performance.now() + 3000;
       activeBall.trail = activeBall.trail || [];
     }
 
@@ -3007,16 +3007,16 @@ function applySingleLikeStep(count) {
   }
   lastKnownLikes = count;
 
-  // Check 20-like jail goal on every single +1 tick
+  // Check 100-like jail goal on every single +1 tick
   if (window.bannedCountries && window.bannedCountries.length > 0) {
     if (window.jailLikesStart === null) {
       window.jailLikesStart = count;
     }
-    if (count - window.jailLikesStart >= 20) {
+    if (count - window.jailLikesStart >= 100) {
       window.jailLikesStart = null;
       resetJail();
       if (typeof showSubscriberPopup === "function") {
-        showSubscriberPopup("20 LIKES REACHED! JAIL RESET!", "JAILBREAK 🔓", false);
+        showSubscriberPopup("100 LIKES REACHED! JAIL RESET!", "JAILBREAK 🔓", false);
       }
     }
   } else {
@@ -4211,11 +4211,10 @@ function updateBattle() {
 
       if (typeof playWallBounceSound === "function") playWallBounceSound();
 
-         const touchAngle = Math.atan2(f.y - CY, f.x - CX);
-   const aliveStrings = f.strings.filter(s => s.alive);
-   const toAdd = Math.min(4, Math.max(0, 50 - aliveStrings.length));
-   for (let k = 0; k < toAdd; k++) {
-     const a = touchAngle + (k - (toAdd - 1) / 2) * 0.045;
+            const touchAngle = Math.atan2(f.y - CY, f.x - CX);
+   f.strings = f.strings.filter(s => s.alive);
+   for (let k = 0; k < 4; k++) {
+     const a = touchAngle + (k - 1.5) * 0.045;
      f.strings.push({
        angle: a,
        ax: CX + Math.cos(a) * ARENA_R,
@@ -5036,7 +5035,7 @@ ctx.restore();
   if (hasJailed) {
     const curLikes = typeof lastKnownLikes === "number" ? lastKnownLikes : 0;
     if (window.jailLikesStart === null) window.jailLikesStart = curLikes;
-    const likesEarned = Math.min(20, Math.max(0, curLikes - window.jailLikesStart));
+        const likesEarned = Math.min(100, Math.max(0, curLikes - window.jailLikesStart));
     const stackY = CY - ARENA_R * 0.66;
 
     ctx.fillStyle = "rgba(250, 204, 21, 0.82)";
@@ -5046,7 +5045,7 @@ ctx.restore();
     ctx.fillText("Double-Tap", CX, stackY -2);
 
     ctx.textBaseline = "top";
-    ctx.fillText(`Reset Jail — ${likesEarned}/20 LIKES❤️`, CX, stackY +2);
+    ctx.fillText(`Reset Jail — ${likesEarned}/100 LIKES❤️`, CX, stackY +2);
 
     ctx.textBaseline = "middle";
   } else {
@@ -5058,7 +5057,7 @@ ctx.restore();
 
       ctx.fillStyle = "rgba(250, 204, 21, 0.85)";
   ctx.font = "900 12px Arial Black, sans-serif";
-  ctx.fillText("TYPE YOUR COUNTRY NAME TO JOIN!", CX, CY + ARENA_R * 0.24);
+  ctx.fillText("COMMENT YOUR COUNTRY 🌍", CX, CY + ARENA_R * 0.24);
   ctx.restore();
 
 
