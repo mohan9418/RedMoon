@@ -2,127 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1280, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>RedMoon - Country String Battle</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial Black', Impact, sans-serif; user-select: none; }
-
-    html,
   body {
     background: #000000;
     color: #ffffff;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
+    height: 100vh;
+    width: 100vw;
     overflow: hidden;
-  }
-  
-  #game-shell {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    width: 1280px;
-    height: 720px;
-    margin: 0;
-    transform-origin: center center;
-    transform: translate(-50%, -50%) scale(0.8);
-    overflow: hidden;
-    background-color: #180207;
-  }
-
-
-
-  #bg-aesthetic {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(180deg, rgba(10, 1, 3, 0.25) 0%, transparent 18%, transparent 72%, rgba(12, 1, 4, 0.45) 100%),
-      radial-gradient(
-        circle at 50% 50%,
-        transparent 308px,
-        rgba(255, 30, 86, 0.92) 315px,
-        rgba(225, 29, 72, 0.52) 330px,
-        rgba(159, 18, 57, 0.24) 356px,
-        transparent 420px
-      ),
-      radial-gradient(ellipse 90% 24% at 50% 0%, rgba(225, 29, 72, 0.45) 0%, transparent 78%),
-      radial-gradient(ellipse 95% 26% at 50% 100%, rgba(225, 29, 72, 0.38) 0%, transparent 80%),
-      repeating-conic-gradient(
-        from 0deg at 50% 50%,
-        rgba(255, 255, 255, 0.09) 0deg 4deg,
-        transparent 4deg 14deg
-      ),
-      radial-gradient(circle at 50% 50%, #5c061c 0%, #330310 62%, #180207 100%) !important;
-  }
-
-
-  #top-bar { display: contents !important; }
-
-  /* Top-Left: Timer & Top Voters */
-  .timer-box {
-    position: absolute;
-    left: 20px;
-    top: 82px;
-    text-align: left;
-    cursor: pointer;
-    z-index: 25;
-  }
-  .timer-label { font-size: 16px; color: #facc15; letter-spacing: 0.4px; }
-  #champ-timer { font-size: 72px; line-height: 1; color: #ffffff; letter-spacing: -1px; margin-top: 2px; }
-
-  /* Lower-Right: NEW CHAMPIONSHIP & Win Bars */
-  .header-right {
-    position: absolute;
-    right: 30px;
-    top: 392px;
-    text-align: right;
-    z-index: 25;
-  }
-  .header-title { font-size: 15px; color: #facc15; text-transform: uppercase; }
-  .header-sub { font-size: 9.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 2px; white-space: nowrap; }
-
-  #top-bars-list {
-    position: absolute;
-    right: 0;
-    top: 100%;
-    z-index: 20;
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-top: 6px;
-    align-items: flex-end;
-  }
-  .win-bar-row { display: flex; align-items: center; gap: 6px; width: 255px; height: 20px; }
-  .win-bar-flag { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 4px rgba(255,255,255,0.6); }
-  .win-bar-track { flex: 1; height: 17px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
-  .win-bar-fill { height: 100%; display: flex; align-items: center; padding-left: 6px; font-size: 10.5px; color: #000; text-shadow: none;
- white-space: nowrap; }
-  .win-bar-num { font-size: 13px; color: #facc15; min-width: 16px; text-align: right; }
-
-  /* Center Arena Circle (560px leaves clean space for left timer & right bars) */
-  #arena-wrap {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 680px;
-    height: 680px;
-    display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0;
-    z-index: 20;
   }
-
-    #gameCanvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-    background: transparent;
-    border-radius: 50%;
+      #game-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 15px;
+      padding: 18px 2px 8px;
+    }
+  #top-bar {
+    width: 100%;
+    padding: 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap:6px;
+    z-index: 25;
   }
+  .timer-box { text-align: left; cursor: pointer; transform: translateY(40px); }
+  .timer-label { font-size: 9.5px; color: #facc15; letter-spacing: 0.4px; }
+  #champ-timer { font-size: 40px; line-height: 1; color: #ffffff; letter-spacing: -1px; }
+  .header-right { text-align: right; flex: 1; position: relative; transform: translateY(42px); }
+  .header-title { font-size: 14.5px; color: #facc15; text-transform: uppercase; }
+  .header-sub { font-size: 9.5px; color: #e2e8f0; letter-spacing: 0.2px; margin-top: 1px; }
+#top-bars-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 3px;
+  align-items: flex-end;
+}
+  .win-bar-row { display: flex; align-items: center; gap: 5px; width: 195px; height: 16px; }
+  .win-bar-flag { width: 17px; height: 17px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 4px rgba(255,255,255,0.6); }
+  .win-bar-track { flex: 1; height: 14px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .win-bar-fill { height: 100%; display: flex; align-items: center; padding-left: 5px; font-size: 9px; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .win-bar-num { font-size: 11px; color: #facc15; min-width: 14px; text-align: right; }
+ #bg-aesthetic {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #180207;
+  background-image:
+    linear-gradient(180deg, rgba(10, 1, 3, 0.25) 0%, transparent 18%, transparent 72%, rgba(12, 1, 4, 0.45) 100%),
+    radial-gradient(
+      circle at var(--cx, 50%) var(--cy, 46.6%),
+      transparent 48.5vw,
+      rgba(255, 30, 86, 0.9) 49.3vw,
+      rgba(225, 29, 72, 0.52) 51.2vw,
+      rgba(159, 18, 57, 0.24) 54.5vw,
+      transparent 62vw
+    ),
+    radial-gradient(ellipse 90% 24% at 50% 0%, rgba(225, 29, 72, 0.45) 0%, transparent 78%),
+    radial-gradient(ellipse 95% 26% at 50% 100%, rgba(225, 29, 72, 0.38) 0%, transparent 80%),
+    repeating-conic-gradient(
+      from 0deg at var(--cx, 50%) var(--cy, 46.6%),
+      rgba(255, 255, 255, 0.09) 0deg 4deg,
+      transparent 4deg 14deg
+    ),
+    radial-gradient(circle at var(--cx, 50%) var(--cy, 46.6%), #5c061c 0%, #330310 62%, #180207 100%);
+}
 
+           #arena-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 58dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 100px auto -58px;
+    
+
+    }
+  canvas { display: block; background: transparent; border-radius: 50%; }
   .overlay {
     position: absolute;
     inset: 0;
@@ -135,25 +110,24 @@
     padding: 10px;
     z-index: 20;
     overflow: hidden;
-    border-radius: 50%;
   }
   .overlay.active { display: flex; }
   .sunburst {
     position: absolute;
-    width: 720px;
-    height: 720px;
+    width: 650px;
+    height: 650px;
     background: repeating-conic-gradient(from 0deg, rgba(250, 204, 21, 0.14) 0deg 10deg, transparent 10deg 20deg);
     animation: spinRays 20s linear infinite;
     z-index: -1;
   }
   @keyframes lbTwinkle { 0%,100% { opacity:0.1; transform:scale(0.5); } 50% { opacity:1; transform:scale(1.25); } }
   @keyframes spinRays { to { transform: rotate(360deg); } }
-  .gc-title { font-size: 32px; color: #facc15; text-shadow: 0 0 18px #eab308; margin-bottom: 4px; }
-  .gc-crown { font-size: 54px; margin-bottom: -14px; z-index: 2; }
+  .gc-title { font-size: 27px; color: #facc15; text-shadow: 0 0 18px #eab308; margin-bottom: 2px; }
+  .gc-crown { font-size: 48px; margin-bottom: -14px; z-index: 2; }
   .gc-circle {
     position: relative;
-    width: 136px;
-    height: 136px;
+    width: 118px;
+    height: 118px;
     border-radius: 50%;
     background: #111;
     border: 5px solid #facc15;
@@ -161,15 +135,15 @@
     justify-content: center;
     align-items: center;
     box-shadow: 0 0 28px rgba(250,204,21,0.55);
-    margin: 8px 0;
+    margin: 6px 0;
   }
   .gc-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .gc-title-badge {
     position: absolute;
     right: -12px;
     bottom: 2px;
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     background: #facc15;
     color: #000;
@@ -178,106 +152,293 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1;
   }
-  .gc-title-badge span { font-size: 8px; }
-  .gc-name { font-size: 32px; color: #fff; margin-top: 4px; }
-  .gc-wins { font-size: 19px; color: #facc15; }
-  .gc-runners { display: flex; gap: 22px; margin-top: 10px; font-size: 13px; color: #e2e8f0; }
-
-  #hof-overlay { background: radial-gradient(circle at 50% 30%, #1c1917 0%, #000000 82%); }
-  .hof-title { font-size: 30px; color: #facc15; }
-  .hof-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; letter-spacing: 1px; }
-  .hof-box { width: 82%; max-width: 440px; }
-  .hof-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(255,255,255,0.07);
+  .gc-title-badge span { font-size: 7px; }
+  .gc-name { font-size: 28px; color: #fff; margin-top: 2px; }
+  .gc-wins { font-size: 17px; color: #facc15; }
+  .gc-runners { display: flex; gap: 18px; margin-top: 8px; font-size: 11px; color: #e2e8f0; }
+    /* Red & Black Overloaded Topper-Style Country Hall of Fame */
+  /* Red & Black Overloaded Topper-Style Country Hall of Fame (1 Top + 3x3x3 Grid) */
+  #hof-overlay {
+    background: radial-gradient(circle at 50% 18%, #dc2626 0%, #450a0a 42%, #050505 88%) !important;
+    justify-content: flex-start !important;
+    padding: 8px 8px 6px !important;
+    overflow: hidden;
+  }
+  .hof-rb-header {
+    width: 100%;
+    max-width: 344px;
+    background: linear-gradient(90deg, #09090b, #7f1d1d, #09090b);
+    border: 1.5px solid #ef4444;
     border-radius: 6px;
-    padding: 5px 12px;
-    margin-bottom: 4px;
-    font-size: 13px;
+    padding: 3px 8px;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.8px;
+    text-align: center;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    z-index: 2;
   }
-  .hof-row.highlight { border: 1.5px solid #facc15; background: rgba(250,204,21,0.2); }
-  .hof-badge {
-    background: #facc15;
-    color: #000;
-    border-radius: 50%;
-    width: 21px;
-    height: 21px;
-    display: inline-flex;
-    justify-content: center;
+      .hof-rb-top {
+    display: grid;
+    grid-template-columns: 132px 205px;
     align-items: center;
-    font-size: 11px;
+    gap: 7px;
+    width: 344px;
+    margin-bottom: 6px;
+    z-index: 2;
   }
-
-  /* Top-Right 4-Row Table */
-  #bottom-panel {
-    position: absolute;
-    right: 10px;
-    top: 24px;
-    width: 345px;
-    padding: 0;
-    margin: 0;
-    z-index: 30;
-    background: transparent;
-  }
-
-  #chat-feed {
+  .hof-rb-banner {
+    width: 132px;
+    height: 55px;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #991b1b;
+    font-weight: 900;
+    font-size: 12.5px;
+    line-height: 1.05;
+    padding: 4px 6px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), 0 0 12px rgba(239, 68, 68, 0.6);
+    letter-spacing: 0.4px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    width: 100%;
-  }
-  .chat-row {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    background: #000000;
-    border-left: 3px solid #38bdf8;
-    border-radius: 5px;
-    padding: 4px 10px;
-    font-size: 12px;
+    justify-content: center;
+    text-align: center;
+    margin-top: 0px ;
   }
-  .chat-row.rank-1 {
-    background: rgba(250, 204, 21, 0.14);
-    border-left: 3px solid #facc15;
+  .hof-rb-banner span {
+    display: block;
+    font-size: 8.5px;
+    color: #09090b;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
   }
-  .chat-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden; margin-right: 6px; }
-  .chat-flag-img { width: 21px; height: 21px; object-fit: contain; flex-shrink: 0; }
-  .chat-country { font-size: 11.5px; white-space: nowrap; }
-  .chat-user { color: #cbd5e1; font-family: Arial, sans-serif; font-weight: bold; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chat-right { color: #facc15; font-weight: 900; font-size: 11px; white-space: nowrap; }
-
-/* Bottom-Left VOTES Strip (MUST be absolute inside #game-shell, NOT fixed) */
-.votes-strip {
-  position: absolute;
-  left: 94px;
-  bottom: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  z-index: 45;
-}
-  .votes-word { font-size: 16px; color: #facc15; letter-spacing: 0.5px; }
-  #top-flags-bar { display: flex; align-items: center; gap: 7px; }
-  .vote-bubble {
+  .hof-rb-hero {
     position: relative;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    overflow: visible;
-    flex-shrink: 0;
+    width: 205px;
+    height: 70px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.72) 0%, rgba(10, 10, 10, 0.94) 100%);
+    border: 2px solid #facc15;
+    border-radius: 10px;
+    padding: 5px 8px;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
   }
+
+  .hof-rb-hero-rank { position: absolute; top: 3px; left: 6px; font-size: 9px; font-weight: 900; color: #facc15; text-shadow: 0 1px 3px #000; }
+
+       .hof-rb-hero-flag-wrap {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .hof-rb-hero-flag-img {
+    width: 56px;
+    height: 56px;
+    transform: scale(1.05);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85), 0 3px 6px #000;
+    background: #111;
+  }
+
+    .hof-rb-hero-info {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 118px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+   .hof-rb-hero-name {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 900;
+    color: #facc15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.05;
+    margin-top: 2px;
+    text-shadow: 0 2px 4px #000;
+      width: 100%;
+  text-align: center;
+  }
+  .hof-rb-hero-score {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 0 8px #ef4444, 0 2px 4px #000;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .hof-rb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    max-width: 344px;
+    z-index: 2;
+  }
+  .hof-rb-card {
+    background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+    border: 1.5px solid #991b1b;
+    border-radius: 8px;
+    padding: 4px 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+  }
+  .hof-rb-card.rank-silver { border-color: #e2e8f0; box-shadow: 0 0 10px rgba(226, 232, 240, 0.35); }
+  .hof-rb-card.rank-bronze { border-color: #fb923c; box-shadow: 0 0 10px rgba(251, 146, 60, 0.35); }
+  .hof-rb-card.is-new {
+    border-color: #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+    animation: rbPulse 0.9s infinite alternate;
+  }
+  @keyframes rbPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+  .hof-rb-rank {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 8px;
+    font-weight: 900;
+    color: #f87171;
+  }
+  .hof-rb-crown-badge {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    line-height: 1;
+  }
+   .hof-rb-card-top {
+    position: relative;
+    width: 100%;
+    margin-top: 6px;
+    height: 36px;
+  }
+  
+   .hof-rb-flag-img {
+    position: absolute;
+    left: 18px;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    transform: translateY(-3px) scale(1.20);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+    background: #111;
+  }
+
+  .hof-rb-flag-img.silver { border-color: #e2e8f0; }
+  .hof-rb-flag-img.bronze { border-color: #fb923c; }
+   .hof-rb-num {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 6px #dc2626;
+  }
+   .hof-rb-cname {
+    margin-top: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 2px 2px;
+    border-radius: 4px;
+        display: block;
+  text-align: center;
+  padding: 2px 3px;
+  align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  
+  .hof-rb-cname span {
+    display: inline-block;
+    transform-origin: left center;
+  }
+
+
+  
+        #bottom-panel {
+      width: 100%;
+      padding: 18px;
+      margin-top:25px;
+      z-index: 30;
+    background: transparent;
+    }
+
+  .votes-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    min-height: 28px;
+  }
+  .votes-word { font-size: 14px; color: #facc15; letter-spacing: 0.5px; }
+  #top-flags-bar { display: flex; align-items: center; gap: 5px; }
+      .vote-bubble {
+    position: relative;
+          width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  flex-shrink: 0;
+  }
+  
   .vote-bubble img {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
     display: block;
+background: transparent;
   }
   .vote-bubble span {
     position: absolute;
@@ -287,39 +448,296 @@
     color: #facc15;
     border: 1.5px solid #ffffff;
     border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    font-size: 11px;
+    width: 14px;
+    height: 14px;
+    font-size: 8.5px;
     font-weight: 900;
     display: flex;
     justify-content: center;
     align-items: center;
   }
-  .vote-cta { display: none !important; }
-  #top-flags-bar > *:nth-child(n+8) { display: none !important; }
-</style>
+  .vote-cta {
+    text-align: center;
+    font-size: 11px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 3px #000;
+  }
+  #chat-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+  }
+  .chat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #000000;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 13px;
+  }
+  .chat-row.rank-1 {
+    background: transparent;
+    border-left: 3px solid #facc15;
+  }
+ .chat-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden; margin-right: 8px; }
+  .chat-rank { color: #facc15; font-size: 12px; font-weight: 900; min-width: 22px; }
+  .chat-flag-img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: transparent; box-shadow: none; border: none; flex-shrink: 0; }
+  .chat-flag-img { width: 25px; height: 25px; object-fit: contain; background: transparent; box-shadow: none; border: none; flex-shrink: 0; }
+ .chat-user { color: #cbd5e1; font-family: Arial, sans-serif; font-weight: bold; font-size: 11px; white-space: nowrap; }
+  .chat-right { color: #facc15; font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .modal-card {
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    padding: 18px;
+    width: 100%;
+    max-width: 360px;
+    text-align: left;
+  }
+  .modal-card h3 { color: #facc15; font-size: 16px; margin-bottom: 8px; }
+  .modal-card label { display: block; font-size: 11px; color: #9ca3af; margin-top: 8px; font-family: Arial, sans-serif; }
+  .modal-card input {
+    width: 100%;
+    padding: 9px;
+    margin-top: 4px;
+    border-radius: 6px;
+    border: 1px solid #4b5563;
+    background: #1f2937;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+  }
+  .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .btn { flex: 1; padding: 10px; border-radius: 6px; font-size: 12px; cursor: pointer; text-align: center; }
+  .btn-go { background: #22c55e; color: #000; }
+  .btn-close { background: #374151; color: #fff; }
+  #yt-log { font-size: 11px; color: #facc15; margin-top: 8px; font-family: Arial, sans-serif; }
+    body, canvas, img {
+    -webkit-font-smoothing: antialiased;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  #game-shell {
+    background: radial-gradient(circle at 50% 48%, rgba(255, 30, 86, 0.08) 0%, rgba(0, 0, 0, 0.45) 100%);
+  }
+  .header-title, .timer-label, #champ-timer, .votes-word, .vote-cta {
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+  .chat-row {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.92) 0%, rgba(2, 6, 23, 0.88) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.8);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+  }
+  .chat-row.rank-1 {
+    background: linear-gradient(90deg, rgba(250, 204, 21, 0.22) 0%, rgba(15, 23, 42, 0.88) 100%);
+    border-top: 1px solid rgba(250, 204, 21, 0.45);
+  }
+  .vote-bubble img, .chat-flag-img, .win-bar-flag {
+    filter: contrast(1.08) saturate(1.15);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  }
+  .win-bar-track {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  /* Fresh Cosmic Indigo & Neon Cyan Podium Leaderboard */
+#voter-hof-overlay {
+  background: radial-gradient(circle at 50% 22%, #1e1b4b 0%, #090d16 58%, #020617 100%) !important;
+  justify-content: flex-start !important;
+  padding: 12px 10px 8px !important;
+}
+.vp-header {
+  text-align: center;
+  margin-bottom: 6px;
+  z-index: 2;
+}
+.vp-title {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+}
+.vp-sub {
+  font-size: 9px;
+  color: #94a3b8;
+  letter-spacing: 1.2px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+}
+.vp-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 4px;
+  z-index: 2;
+}
+.vp-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.vp-crown {
+  font-size: 22px;
+  line-height: 1;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
+}
+.vp-crown.gold { filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)); font-size: 26px; }
+.vp-crown.silver { filter: drop-shadow(0 0 8px rgba(226, 232, 240, 0.85)); }
+.vp-crown.bronze { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.85)); }
 
+.vp-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+}
+.vp-avatar.gold {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  border: 2.5px solid #fef08a;
+  color: #000;
+}
+.vp-avatar.silver {
+  background: linear-gradient(135deg, #cbd5e1, #64748b);
+  border: 2px solid #f8fafc;
+  color: #0f172a;
+}
+.vp-avatar.bronze {
+  background: linear-gradient(135deg, #fb923c, #9a3412);
+  border: 2px solid #fed7aa;
+  color: #fff;
+}
+.vp-name {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #f8fafc;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+.vp-votes {
+  font-size: 9px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+.vp-step {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 6px;
+  font-weight: 900;
+  position: relative;
+}
+.vp-step.gold {
+  height: 74px;
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.35) 0%, rgba(30, 27, 75, 0.15) 100%);
+  border-top: 2.5px solid #facc15;
+  color: #fde047;
+  font-size: 24px;
+}
+.vp-step.silver {
+  height: 56px;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.30) 0%, rgba(15, 23, 42, 0.15) 100%);
+  border-top: 2px solid #e2e8f0;
+  color: #f1f5f9;
+  font-size: 20px;
+}
+.vp-step.bronze {
+  height: 44px;
+  background: linear-gradient(180deg, rgba(234, 88, 12, 0.30) 0%, rgba(15, 23, 42, 0.15) 100%);
+  border-top: 2px solid #fb923c;
+  color: #fdba74;
+  font-size: 18px;
+}
+.vp-list-card {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+.vp-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3.5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10.5px;
+}
+.vp-list-row:last-child { border-bottom: none; }
+.vp-rank-pill {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+
+  </style>
 </head>
 <body>
-<div id="game-shell">
   <div id="bg-aesthetic"></div>
-           <div id="top-bar">
-      <button id="pause-btn" onclick="toggleGamePause()" style="position:absolute;left:20px;top:8px;z-index:50;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:22px;font-weight:900;border-radius:5px;padding:1px 6px;cursor:pointer;">⏸</button>
-      <div class="timer-box">
-        <div class="timer-label" style="display:flex;align-items:center;gap:5px;font-size:15px;">
+<div id="game-shell">
+             <div id="top-bar" style="position:relative;">
+      <div class="timer-box" style="position:relative;">
+        <div class="timer-label" style="display:flex;align-items:center;gap:5px;font-size:8.5px;">
           <span id="termux-dot" title="Termux Live Chat Status" style="width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;display:inline-block;flex-shrink:0;"></span>
           <span>GRAND CHAMPION IN</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <div id="champ-timer" style="font-size:68px;line-height:1;">10:00</div>
+          <div id="champ-timer" style="font-size:22px;line-height:1;">10:00</div>
+          <button id="pause-btn" onclick="toggleGamePause()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);color:#fff;font-size:9px;font-weight:900;border-radius:5px;padding:1px 5px;cursor:pointer;">⏸</button>
         </div>
-         <div style="display:inline-block;margin-left:50px;font-size:15px;font-weight:900;color:#fde047;;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
-         <div style="position:relative;margin-left:50px;width:230px;height:62px;perspective:650px;">
-            <div id="voter-lb-card" style="position:relative;width:230px;height:62px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
+        <div id="voter-lb-stage" style="position:absolute;top:100%;left:0;margin-top:-1px;width:200px;height:52px;pointer-events:none;z-index:25;">
+          <div style="display:inline-block;font-size:12px;font-weight:900;color:#fde047;background:rgba(250,204,21,0.16);border-left:2px solid #facc15;padding:0 4px;border-radius:2px;letter-spacing:0.5px;line-height:1.1;margin-bottom:1px;text-shadow:0 0 6px rgba(250,204,21,0.6);">TOP VOTERS</div>
+          <div style="position:relative;width:200px;height:52px;perspective:650px;">
+            <div id="voter-lb-card" style="position:relative;width:200px;height:52px;transform-style:preserve-3d;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1);">
               <div id="voter-lb-front" style="position:absolute;inset:0;width:200px;height:52px;backface-visibility:hidden;background:transparent;border:none;padding:0;box-sizing:border-box;">
-                <div id="voter-lb-rows" style="position:relative;width:230px;height:62px;overflow:hidden;"></div>
+                <div id="voter-lb-rows" style="position:relative;width:200px;height:52px;overflow:hidden;"></div>
               </div>
-              <div id="voter-lb-back" style="position:absolute;inset:0;width:230px;height:62px;backface-visibility:hidden;transform:rotateY(180deg);overflow:hidden;background:linear-gradient(135deg,rgba(250,204,21,0.34),rgba(234,88,12,0.40));border:1px solid #facc15;border-radius:5px;padding:2px 5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+              <div id="voter-lb-back" style="position:absolute;inset:0;width:200px;height:52px;backface-visibility:hidden;transform:rotateY(180deg);overflow:hidden;background:linear-gradient(135deg,rgba(250,204,21,0.34),rgba(234,88,12,0.40));border:1px solid #facc15;border-radius:5px;padding:2px 5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
                 <div style="font-size:7.8px;font-weight:900;color:#fde047;letter-spacing:0.3px;line-height:2.05;white-space:nowrap;max-width:154px;overflow:hidden;">👑 <span id="voter-champ-sub">#1 GOLD • 10 VOTES</span></div>
                 <div id="voter-champ-stars" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;"></div>
@@ -329,15 +747,21 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
           </div>
         </div>
       </div>
-      
-<div id="total-stream-votes-pill" style="position:absolute;left:20px;top:60px;transform:scale(0.85);transform-origin:left top;display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:3px 8px;font-size:10px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
+      <div id="total-stream-votes-pill" style="position:absolute;left:1.5%;transform:scale(0.8);transform-origin:left top;
+top:22px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.38);border-radius:999px;padding:1px 1px;font-size:3px;font-weight:900;color:#e0f2fe;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(56,189,248,0.2);pointer-events:none;z-index:25;">🗳️ TOTAL VOTES: <span id="total-stream-votes-num" style="color:#fde047;">0</span></div>
+<div id="total-stream-likes-pill" style="position:absolute;right:4%;transform:scale(0.8);transform-origin:right top;top:28px;display:inline-flex;align-items:center;gap:3px;background:rgba(15,23,42,0.78);border:1px solid rgba(244,63,94,0.45);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:900;color:#ffe4e6;letter-spacing:0.3px;white-space:nowrap;box-shadow:0 0 8px rgba(244,63,94,0.25);pointer-events:none;z-index:25;">
+  ❤️ LIKES: <span id="total-stream-likes-num" style="color:#fb7185;">0</span>
+</div>
 
 
-           <div class="header-right">
-        <div class="header-title" style="font-size:18px;">NEW CHAMPIONSHIP</div>
-        <div class="header-sub" style="white-space:nowrap; font-size:8.5px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
-        <div id="top-bars-list"></div>
-      </div>
+      <div class="header-right">
+
+      <div class="header-title">NEW CHAMPIONSHIP</div>
+     <div class="header-sub" style="white-space:nowrap; font-size:9px;">COMMENT A COUNTRY TO JOIN THE BATTLE!</div>
+
+      <div id="top-bars-list"></div>
+    </div>
+  </div>
 
   <div id="arena-wrap">
     <canvas id="gameCanvas"></canvas>
@@ -355,22 +779,73 @@ text-align:center;box-shadow:0 2px 10px rgba(250,204,21,0.45);">
       <div class="gc-runners" id="gc-runners"></div>
     </div>
 
-    <div id="hof-overlay" class="overlay">
-      <div class="hof-title">HALL OF FAME</div>
-      <div class="hof-sub">GRAND CHAMPION TITLES</div>
-      <div class="hof-box" id="hof-list"></div>
+        <div id="hof-overlay" class="overlay">
+      <div class="sunburst" style="background: repeating-conic-gradient(from 0deg, rgba(239, 68, 68, 0.14) 0deg 10deg, transparent 10deg 20deg);"></div>
+      <div id="hof-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
     </div>
+    <div id="voter-hof-overlay" class="overlay">
+  <div class="sunburst" style="background: repeating-conic-gradient(from 0deg, rgba(56, 189, 248, 0.08) 0deg 10deg, transparent 10deg 20deg);"></div>
+  <div class="vp-header">
+    <div class="vp-title">TOP VOTERS</div>
+    <div class="vp-sub">LIVE STREAM CHAMPIONS</div>
   </div>
-
-    <div id="bottom-panel">
-    <div id="chat-feed"></div>
-  </div>
-
-  <div class="votes-strip">
-    <span class="votes-word">VOTES</span>
-    <div id="top-flags-bar"></div>
+  <div id="voter-hof-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+  <div style="margin-top:12px; font-size:13.5px; font-weight:900; color:#facc15; letter-spacing:0.6px; text-shadow:0 0 12px rgba(250,204,21,0.75), 0 2px 4px #000; z-index:2;">
+    SUPER CHAT = ADD 100 VOTES
   </div>
 </div>
+
+
+    <canvas id="sc-confetti-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:49;display:none;"></canvas>
+           <style>
+      @keyframes scRedBlackPulse {
+        0%, 100% { box-shadow: 0 0 28px #ff002b, 0 0 55px rgba(220, 38, 38, 0.75), inset 0 0 24px rgba(255, 0, 43, 0.55); border-color: #ff1e42; }
+        50% { box-shadow: 0 0 45px #ff002b, 0 0 85px rgba(255, 0, 43, 0.95), inset 0 0 38px rgba(255, 40, 70, 0.85); border-color: #ffffff; }
+      }
+      @keyframes scShineSweep {
+        0% { transform: translateX(-140%) skewX(-22deg); }
+        100% { transform: translateX(240%) skewX(-22deg); }
+      }
+      #sc-arena-banner.sc-active {
+        animation: scRedBlackPulse 0.85s infinite ease-in-out;
+      }
+      #sc-arena-banner.sc-active::after {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 45%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+        animation: scShineSweep 1.3s infinite ease-in-out;
+        pointer-events: none;
+      }
+    </style>
+
+    <div id="sc-arena-banner" style="position:absolute;inset:0;margin:auto;width:92%;height:fit-content;max-width:380px;overflow:hidden;background:radial-gradient(circle at 50% 25%, #991b1b 0%, #2b0408 55%, #050505 100%);border:3.5px solid #ff1e42;border-radius:22px;padding:18px 14px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;pointer-events:none;transform:scale(0.6);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1);">
+      <div style="background:linear-gradient(90deg,#000000,#dc2626,#000000);border:1.5px solid #ff4d6d;color:#ffffff;font-size:13px;font-weight:900;padding:4px 16px;border-radius:999px;letter-spacing:1.5px;margin-bottom:8px;text-shadow:0 0 8px #ff002b;">
+        🔥 SUPER CHAT 🔥
+      </div>
+     <div id="sc-banner-amount" style="width:100%;font-size:48px;font-weight:900;color:#fde047;line-height:1.05;letter-spacing:0.5px;text-shadow:0 0 18px rgba(250,204,21,0.95), 0 3px 0 #000000, -1.5px -1.5px 0 #000000, 1.5px -1.5px 0 #000000, -1.5px 1.5px 0 #000000, 1.5px 1.5px 0 #000000;">
+      </div>
+      <div id="sc-banner-name" style="width:100%;font-size:28px;font-weight:900;color:#ffffff;line-height:1.15;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 12px rgba(255,0,43,0.9), 0 3px 6px #000000;">
+        Viewer
+      </div>
+      <div id="sc-banner-msg" style="width:96%;font-size:18px;font-weight:900;color:#ffe4e6;background:rgba(0,0,0,0.78);border:1.5px solid #dc2626;border-radius:10px;padding:8px 12px;margin-top:10px;word-break:break-word;line-height:1.25;box-shadow:inset 0 0 12px rgba(220,38,38,0.45);">
+        INDIA
+      </div>
+    </div>
+
+
+  </div>
+
+  <div id="bottom-panel">
+    <div class="votes-strip">
+      <span class="votes-word">VOTES</span>
+      <div id="top-flags-bar"></div>
+    </div>
+    <div class="vote-cta">COMMENT A COUNTRY • TOP 5 PLAY NEXT!</div>
+    <div id="chat-feed"></div>
+  </div>
+</div>
+
 <script>
 const COUNTRIES = [
   { name: "INDIA", code: "in", flag: "🇮🇳", color: "#ff9933", aliases: ["india", "indian", "ind", "bharat"] },
@@ -806,34 +1281,14 @@ function playDeploySweep() {
     osc.frequency.exponentialRampToValueAtTime(880, t + 0.55);
     gain.gain.setValueAtTime(0.01, t);
     gain.gain.linearRampToValueAtTime(0.24, t + 0.25);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.60);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.60);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(t);
-    osc.stop(t + 0.55);
+    osc.stop(t + 0.62);
   } catch (e) {}
 }
-function playShrinkSweep() {
-  try {
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    // Smooth rising frequency sweep (165Hz -> 660Hz) matching 00:05–00:07
-    osc.frequency.setValueAtTime(165, now);
-    osc.frequency.exponentialRampToValueAtTime(660, now + 1.15);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.25);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 1.2);
-  } catch (e) {}
-}
 
 function playStringFanArpeggio() {
   // Rapid sparkling harp/chime arpeggio matching 00:07–00:08 when strings fan out
@@ -1095,6 +1550,7 @@ function playWinnerSlideSound() {
 
 
 function speakVoice(text) {
+  if (window._scVoiceLock) return;
   if (!text) return;
   const cleanText = String(text).trim();
   if (!cleanText) return;
@@ -1112,8 +1568,8 @@ function speakVoice(text) {
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(cleanText);
-      const voices = window.speechSynthesis.getVoices();
-      u.voice = voices.find(v => /Google|Natural|English/i.test(v.name) && /en/i.test(v.lang)) || voices;
+            const voices = window.speechSynthesis.getVoices();
+      u.voice = voices.find(v => /Google|Natural|English/i.test(v.name) && /en/i.test(v.lang)) || voices[0] || null;
       u.rate = 0.96;
       u.volume = 1.0;
       window.speechSynthesis.speak(u);
@@ -1453,7 +1909,7 @@ let W, H, CX, CY, ARENA_R;
 
 function resize() {
   const wrap = document.getElementById("arena-wrap");
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.max(window.devicePixelRatio || 1, 2);
   W = wrap.clientWidth;
   H = wrap.clientHeight;
   canvas.width = W * dpr;
@@ -1463,7 +1919,7 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   CX = W / 2;
   CY = H / 2;
-  ARENA_R = Math.min(W * 0.494, H * 0.494);
+  ARENA_R = Math.min(W * 0.488, H * 0.488);
 
 }
 window.addEventListener("resize", resize);
@@ -1584,10 +2040,7 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
 }
 
   votes[country.name] = (votes[country.name] || 0) + 1;
-    window._milestoneVoteCount = (window._milestoneVoteCount || 0) + 1;
-  if (window._milestoneVoteCount % 10 === 0) {
-    window.arenaGoldPulseUntil = Date.now() + 1100;
-  }
+  
   lastVoterByCountry[country.name] = user || "Viewer";
 
   window.recentVoteFeed.unshift({
@@ -1600,6 +2053,10 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
   }
   renderVoteUI();
   updateTopVoterBoard(user || "Viewer");
+    if ((window.totalStreamVotes || 0) > 0 && window.totalStreamVotes % 10 === 0) {
+    window.arenaGoldPulseUntil = Date.now() + 900;
+  }
+
 }
 
 
@@ -1803,16 +2260,25 @@ function updateTopVoterBoard(voterName) {
   }
 }
 
-
+let lastKnownLikes = null;
+function updateLiveLikes(newLikeCount) {
+  const clean = String(newLikeCount ?? "").replace(/[^0-9]/g, "");
+  if (!clean) return;
+  const count = Number(clean);
+  const el = document.getElementById("total-stream-likes-num");
+  if (el) el.textContent = count.toLocaleString();
+  if (lastKnownLikes !== null && count > lastKnownLikes) {
+    window.arenaRedPulseUntil = Date.now() + 900;
+  }
+  lastKnownLikes = count;
+}
 
 (function listenToTermux() {
   let activeWs = null;
   let reconnectTimer = null;
   function updateDot(connected) {
-    const dot = document.getElementById("termux-dot");
-    if (!dot) return;
-    dot.style.background = connected ? "#22c55e" : "#ef4444";
-    dot.style.boxShadow = connected ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
+    window._wsTermuxOk = connected;
+    if (typeof setTermuxConnected === "function") setTermuxConnected();
   }
   function connect() {
     clearTimeout(reconnectTimer);
@@ -1820,24 +2286,49 @@ function updateTopVoterBoard(voterName) {
     try {
       const ws = new WebSocket("ws://127.0.0.1:8765");
       activeWs = ws;
-      ws.onopen = () => {
-        if (activeWs === ws) updateDot(true);
-      };
-            ws.onmessage = (e) => {
+      ws.onopen = () => { if (activeWs === ws) updateDot(true); };
+      ws.onmessage = (e) => {
         if (activeWs === ws) updateDot(true);
         try {
           const data = JSON.parse(e.data);
-          const user = data.user || "Viewer";
-          const text = data.message || "";
+          const likeVal = data.likes ?? data.likeCount ?? data.like_count ?? (data.type === "like" ? data.count : undefined);
+          if (typeof likeVal !== "undefined") updateLiveLikes(likeVal);
+                    const user = data.user || data.author || data.name || "Viewer";
+          const text = data.message || data.text || data.msg || "";
           const isSuper = Boolean(data.isSuperchat || data.superchat || data.type === "superchat");
           const isMod = Boolean(data.isMod || data.isOwner || user === "RedMoon");
-          if (text) registerVote(user, text, isSuper, isMod);
+
+          if (isSuper) {
+            const amt = Number(data.amount || 0);
+            const curr = String(data.currency || "USD").toUpperCase();
+            if (typeof triggerSuperChatPause === "function") {
+              triggerSuperChatPause(user, amt || 1, curr, text);
+            }
+            const usdVal = convertToUSD(amt, curr, data.amountString || "");
+            const gcCount = usdVal >= 2.85 ? 10 : (usdVal >= 0.85 ? 3 : 0);
+            const targetCountry = parseVote(text);
+                        if (gcCount > 0 && targetCountry) {
+              window.grandChampSuperQueue.push({
+                country: targetCountry,
+                donor: `${user} (${formatAnyCurrency(amt, curr)})`,
+                titles: gcCount
+              });
+              showSubscriberPopup(`${user} → ${targetCountry.name}`, `${gcCount}X GRAND CHAMP 👑`, false);
+            } else if (text) {
+              registerVote(user, text, true, isMod);
+            }
+          } else if (text) {
+            registerVote(user, text, false, isMod);
+          }
+
         } catch (err) {
           if (typeof e.data === "string" && e.data.trim()) {
             registerVote("Viewer", e.data.trim(), false, false);
           }
         }
       };
+
+
 
       ws.onclose = () => {
         if (activeWs === ws) {
@@ -2097,11 +2588,9 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
   }
 
 assignLineUpStringColors();
-    votes = {};
+  votes = {};
   lastVoterByCountry = {};
-          votes = {};
-        lastVoterByCountry = {};
-        window.recentVoteFeed = [];
+  window.recentVoteFeed = [];
         renderVoteUI();
   confettiParticles = [];
   eliminatedCountryObj = null;
@@ -2266,13 +2755,14 @@ function startFinalWarSequence(finalPool) {
           const neonCol = NEON_PALETTE[idx % NEON_PALETTE.length];
     const centerA = (idx / count) * Math.PI * 2 + Math.PI * 0.65;
     const span = (Math.PI * 2) / count;
-    const startA = centerA - span * 0.41;
-    const endA = centerA + span * 0.41;
+    const startA = centerA - span * 0.485;
+    const endA = centerA + span * 0.485;
     const spawnR = ARENA_R * 0.32;
     const targetX = CX + Math.cos(centerA) * spawnR;
     const targetY = CY + Math.sin(centerA) * spawnR;
     const speed = ARENA_R * 0.0075;
-    const moveAngle = centerA + Math.PI + (Math.random() - 0.5) * 1.4;
+        const dir = ["BACK", "SIDE_L", "SIDE_R", "BACK", "SIDE_L"][idx % 5];
+    const moveAngle = (dir === "BACK" ? centerA : dir === "SIDE_L" ? centerA + Math.PI / 2 : centerA - Math.PI / 2) + (Math.random() - 0.5) * 0.4;
 
       const strings = [];
       for (let s = 0; s < stringsPerCountry; s++) {
@@ -2315,7 +2805,7 @@ function startFinalWarSequence(finalPool) {
           y: targetY,
           vx: Math.cos(moveAngle) * speed,
           vy: Math.sin(moveAngle) * speed,
-          r: 16,
+          r: 12,
           strings,
           eliminated: false
         });
@@ -2411,37 +2901,13 @@ function startShrinkToBattle() {
 
   window.shrinkingFlags = shrinkers;
   window.lastShrinkSlots = shrinkers;
+  window.shrinkElapsed = 0;
   gameState = "SHRINK_TO_PLAY";
   bannerText = "";
   bannerSub = "";
   if (typeof playShrinkSweep === "function") playShrinkSweep();
-
-  const startT = performance.now();
-  const dur = 850;
-
-  function stepShrink(now) {
-    const t = Math.min(1, (now - startT) / dur);
-    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-    shrinkers.forEach(sh => {
-  sh.r = 38 - (38 - 16) * ease;
-  const curR = ARENA_R * (0.62 - (0.62 - 0.30) * ease);
-  sh.x = CX + Math.cos(sh.angle) * curR;
-  sh.y = CY + Math.sin(sh.angle) * curR;
-});
-
-
-    if (t < 1) {
-      requestAnimationFrame(stepShrink);
-    } else {
-      window.shrinkingFlags = null;
-      if (typeof playStringFanArpeggio === "function") playStringFanArpeggio();
-      launchBattle();
-    }
-  }
-
-  requestAnimationFrame(stepShrink);
 }
+
 
   
 
@@ -2777,7 +3243,7 @@ fighters = lineUpList.map((item, idx) => {
     const centerA = (idx / count) * Math.PI * 2 + Math.PI * 0.65;
     const startA = centerA - span * 0.485;
     const endA = centerA + span * 0.485;
-    const spawnR = ARENA_R * 0.30;
+    const spawnR = ARENA_R * 0.32;
     const speed = ARENA_R * 0.0075;
 
 
@@ -2811,7 +3277,7 @@ fighters = lineUpList.map((item, idx) => {
       y: CY + Math.sin(centerA) * spawnR,
       vx: Math.cos(moveAngle) * speed,
       vy: Math.sin(moveAngle) * speed,
-      r: 16,
+      r: 12,
       strings,
             eliminated: false,
       hasTouchedWall: false,
@@ -2855,7 +3321,8 @@ function updateBattle() {
       }
 
       const speedMult = (Array.isArray(alive) && alive.length === 2) ? 1.75 : 1.0;
-      const dtScale = Math.min(window.gameDt || 0.0166, 0.033) * 68;
+      const rawDt = (typeof window.gameDt === "number" && window.gameDt > 0) ? window.gameDt : 0.0166;
+      const dtScale = Math.min(rawDt, 0.033) * 62;
       f.x += f.vx * speedMult * dtScale;
       f.y += f.vy * speedMult * dtScale;
       const dx = f.x - CX;
@@ -2930,7 +3397,7 @@ for (let k = 0; k < 4; k++) {
       let cutAny = false;
                   for (const st of enemy.strings) {
         if (!st.alive) continue;
-        if (distPointToSegment(f.x, f.y, enemy.x, enemy.y, st.ax, st.ay) <= f.r + 1.0) {
+        if (distPointToSegment(f.x, f.y, enemy.x, enemy.y, st.ax, st.ay) <= f.r + 3.5) {
           st.alive = false;
           cutAny = true;
 cutPairCount++;
@@ -2953,6 +3420,7 @@ if (typeof breakStringIntoPieces === "function") {
 if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
 
         enemy.eliminated = true;
+        if (typeof addBallShatter === "function") addBallShatter(enemy);
         const stillLeft = fighters.filter(x => !x.eliminated).length;
         if (stillLeft > 1) {
           eliminatedCountryObj = enemy.country;
@@ -3034,6 +3502,32 @@ gameState = "ROUND_END";
     }, 3000);
   }
 }
+const USD_RATES = {
+  USD: 1, EUR: 1.08, GBP: 1.27, CAD: 0.72, AUD: 0.65, NZD: 0.60, CHF: 1.13, SGD: 0.74,
+  INR: 0.0118, AED: 0.272, SAR: 0.266, QAR: 0.274, KWD: 3.25, BHD: 2.65, OMR: 2.60,
+  JPY: 0.0067, KRW: 0.00072, CNY: 0.14, HKD: 0.128, TWD: 0.031,
+  PHP: 0.0175, IDR: 0.000063, MYR: 0.225, THB: 0.029, VND: 0.000039,
+  BRL: 0.175, MXN: 0.050, ARS: 0.00095, CLP: 0.00105, COP: 0.00023, PEN: 0.265,
+  TRY: 0.029, RUB: 0.010, PLN: 0.25, SEK: 0.095, NOK: 0.092, DKK: 0.145, ZAR: 0.056, NGN: 0.00062
+};
+
+function convertToUSD(amount, currencyCode, amountString = "") {
+  const num = Number(amount) || parseFloat(String(amountString).replace(/[^0-9.]/g, "")) || 0;
+  let code = String(currencyCode || "").toUpperCase().trim();
+  if (!code && amountString) {
+    if (amountString.includes("₹")) code = "INR";
+    else if (amountString.includes("€")) code = "EUR";
+    else if (amountString.includes("£")) code = "GBP";
+    else if (amountString.includes("¥")) code = "JPY";
+    else if (amountString.includes("₩")) code = "KRW";
+    else if (amountString.includes("₱")) code = "PHP";
+    else if (amountString.includes("R$")) code = "BRL";
+    else if (amountString.includes("₺")) code = "TRY";
+    else if (amountString.includes("₽")) code = "RUB";
+    else code = "USD";
+  }
+  return num * (USD_RATES[code] ?? 1);
+}
 
 function triggerGrandChampion() {
   const sorted = Object.entries(champWins).sort((a, b) => b[1] - a[1]);
@@ -3063,25 +3557,229 @@ function triggerGrandChampion() {
     showHallOfFame(gc.name);
   }, 5000);
 }
+function hofCrownSvg(tier, size = 15) {
+  const fills = {
+    gold: ["#fde047", "#eab308"],
+    silver: ["#ffffff", "#94a3b8"],
+    bronze: ["#fdba74", "#ea580c"]
+  };
+  const [topC, botC] = fills[tier] || fills.gold;
+  const h = Math.round(size * 0.75);
+  return `<svg width="${size}" height="${h}" viewBox="0 0 24 18" style="display:block;filter:drop-shadow(0 1px 3px #000);">
+    <defs><linearGradient id="hcr-${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topC}"/><stop offset="100%" stop-color="${botC}"/></linearGradient></defs>
+    <path fill="url(#hcr-${tier})" d="M2 14h20v2.5H2V14zm19-2H3L1 3l6.5 4.5L12 1.5l4.5 6L23 3l-2 9z"/>
+  </svg>`;
+}
+
 function showHallOfFame(newChampName) {
   const sorted = Object.entries(hallOfFame).sort((a, b) => b[1] - a[1]);
-  document.getElementById("hof-list").innerHTML = sorted.slice(0, 10).map((entry, idx) => {
-    const name = entry[0],
-      titles = entry[1];
-    const c = getCountryByName(name);
-    const isNew = name === newChampName;
+  const listEl = document.getElementById("hof-list");
+
+  if (!listEl || sorted.length === 0) {
+    showTopVotersHallOfFame();
+    return;
+  }
+
+  const headerHTML = `<div class="hof-rb-header">REDMOON ARENA • GRAND CHAMPION LEADERBOARD</div>`;
+
+  const [topName, topTitles] = sorted[0];
+  const topC = getCountryByName(topName);
+  const topIsNew = topName === newChampName;
+
+  const nameLen = topC.name.length;
+  const heroScaleX = Math.min(1, 108 / (nameLen * 6.4));
+  const heroNameSize = nameLen > 21 ? "6.6px" : nameLen > 17 ? "7.8px" : nameLen > 13 ? "9.5px" : nameLen > 9 ? "12px" : "15px";
+
+  const heroHTML = `
+    <div class="hof-rb-top">
+      <div class="hof-rb-banner" style="text-align:center;">
+        HALL OF FAME
+        <span>GRAND</span>
+        <span>CHAMPIONS</span>
+      </div>
+      <div class="hof-rb-hero ${topIsNew ? "is-new" : ""}">
+        <span class="hof-rb-hero-rank">#1</span>
+        <div class="hof-rb-hero-flag-wrap">
+          <img class="hof-rb-hero-flag-img" src="${flagUrl(topC.code)}" alt="">
+        </div>
+        <div class="hof-rb-hero-info">
+          ${hofCrownSvg("gold", 20)}
+          <svg viewBox="0 0 116 18" style="width:100%; height:18px; display:block; margin-top:2px;"><text x="58" y="13" text-anchor="middle" fill="#facc15" font-family="sans-serif" font-weight="900" font-size="${nameLen > 14 ? 11 : 15}" ${nameLen > 13 ? 'textLength="110" lengthAdjust="spacingAndGlyphs"' : ''}>${topC.name}</text></svg>
+          <div class="hof-rb-hero-score">TITLES - ${topTitles}</div>
+        </div>
+      </div>
+    </div>`;
+
+  const gridCards = sorted.slice(1, 10).map((entry, idx) => {
+    const [cName, titles] = entry;
+    const c = getCountryByName(cName);
+    const rank = idx + 2;
+    const isNew = cName === newChampName;
+
+    let rankClass = "";
+    let flagTier = "";
+    let crownHTML = "";
+    if (rank === 2) {
+      rankClass = "rank-silver";
+      flagTier = "silver";
+      crownHTML = `<span class="hof-rb-crown-badge">${hofCrownSvg("silver", 14)}</span>`;
+    } else if (rank === 3) {
+      rankClass = "rank-bronze";
+      flagTier = "bronze";
+      crownHTML = `<span class="hof-rb-crown-badge">${hofCrownSvg("bronze", 14)}</span>`;
+    }
+
+        const gLen = c.name.length;
+    const gridFontSize = gLen > 20 ? "5.8px" : gLen > 17 ? "6.6px" : gLen > 14 ? "7.4px" : "8.5px";
+
     return `
-      <div class="hof-row ${isNew ? "highlight" : ""}">
-        <div><b style="color:#facc15">#${idx + 1}</b> ${c.flag} <b>${c.name}</b></div>
-        <div>${isNew ? '<span class="hof-new-tag">+1</span>' : ''}<span class="hof-badge">${titles}</span></div>
+      <div class="hof-rb-card ${rankClass} ${isNew ? "is-new" : ""}">
+        <span class="hof-rb-rank">#${rank}</span>
+        ${crownHTML}
+        <div class="hof-rb-card-top">
+          <img class="hof-rb-flag-img ${flagTier}" src="${flagUrl(c.code)}" alt="">
+          <span class="hof-rb-num">${titles}</span>
+        </div>
+        <div class="hof-rb-cname" style="padding:1px 2px;"><svg viewBox="0 0 100 13" style="width:100%; height:12px; display:block;"><text x="50" y="10" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="9.5" ${gLen > 14 ? 'textLength="94" lengthAdjust="spacingAndGlyphs"' : ''}>${c.name}</text></svg></div>
       </div>`;
   }).join("");
+
+  const gridHTML = gridCards ? `<div class="hof-rb-grid">${gridCards}</div>` : "";
+    const footerHTML = `<div style="margin-top:24px; font-size:15.5px; font-weight:900; color:#facc15; letter-spacing:0.6px; text-shadow:0 0 12px rgba(250,204,21,0.75), 0 2px 4px #000; z-index:2;">SUPER CHAT = ADD 10 GRAND TITLE 👑</div>`;
+  listEl.innerHTML = headerHTML + heroHTML + gridHTML + footerHTML;
+
   document.getElementById("hof-overlay").classList.add("active");
   setTimeout(() => {
     document.getElementById("hof-overlay").classList.remove("active");
-    startNewChampionship();
+    showTopVotersHallOfFame();
   }, 5000);
 }
+
+
+// =========================================================
+// ADJUSTABLE TIMING VALUES FOR TOP VOTERS SCREEN (IN MS)
+// =========================================================
+const TV_CELEBRATION_MS = 1500; // 1.5s celebration sound before voice starts
+const TV_VOICE_MS       = 3000; // 3.0s duration allowed for the voice
+const TV_AFTER_PAUSE_MS = 500;  // 0.5s pause after voice before next round starts
+
+function playTopVoterCelebration() {
+  try {
+    const ctx = window.audioCtx || (typeof audioCtx !== "undefined" ? audioCtx : null);
+    if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    // 1.5-second stadium horn/chime celebration (C5 -> E5 -> G5 -> C6)
+    const notes = [
+      { f: 523.25, t: 0.00, d: 0.25 },
+      { f: 659.25, t: 0.20, d: 0.25 },
+      { f: 783.99, t: 0.40, d: 0.30 },
+      { f: 1046.50, t: 0.65, d: 0.85 },
+      { f: 1318.51, t: 0.70, d: 0.80 }
+    ];
+
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+
+      gain.gain.setValueAtTime(0.001, now + n.t);
+      gain.gain.linearRampToValueAtTime(0.28, now + n.t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.05);
+    });
+  } catch (e) {}
+}
+
+function crownSvgIcon(tier) {
+  const fills = {
+    gold: ["#fde047", "#eab308"],
+    silver: ["#ffffff", "#94a3b8"],
+    bronze: ["#fdba74", "#ea580c"]
+  };
+  const [topC, botC] = fills[tier] || fills.gold;
+  return `<svg width="24" height="18" viewBox="0 0 24 18" style="display:block;margin:0 auto 2px;">
+    <defs><linearGradient id="cr-${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${topC}"/><stop offset="100%" stop-color="${botC}"/></linearGradient></defs>
+    <path fill="url(#cr-${tier})" d="M2 14h20v2.5H2V14zm19-2H3L1 3l6.5 4.5L12 1.5l4.5 6L23 3l-2 9z"/>
+  </svg>`;
+}
+
+function showTopVotersHallOfFame() {
+  gameState = "HOF";
+  const sortedVoters = Object.entries(window.voterTotals || {}).sort((a, b) => b[1] - a[1]);
+  const listEl = document.getElementById("voter-hof-list");
+
+  if (!listEl || sortedVoters.length === 0) {
+    startNewChampionship();
+    return;
+  }
+
+  const getInitials = (name) => {
+    const clean = String(name || "V").replace(/^@+/, "").trim();
+    return clean.slice(0, 2).toUpperCase() || "V";
+  };
+
+  const makeSlot = (idx, tier, rankNum) => {
+    const entry = sortedVoters[idx];
+    if (!entry) return `<div class="vp-col"></div>`;
+    const safeName = entry[0].replace(/[<>&]/g, "");
+    const count = entry[1];
+    return `
+      <div class="vp-col">
+        ${crownSvgIcon(tier)}
+        <div class="vp-avatar ${tier}">${getInitials(safeName)}</div>
+        <div class="vp-name">${safeName}</div>
+        <div class="vp-votes">${count} VOTES</div>
+        <div class="vp-step ${tier}">${rankNum}</div>
+      </div>`;
+  };
+
+  // Podium order: #2 Silver (Left) | #1 Gold (Center Tallest) | #3 Bronze (Right)
+  const podiumHTML = `
+    <div class="vp-podium">
+      ${makeSlot(1, "silver", 2)}
+      ${makeSlot(0, "gold", 1)}
+      ${makeSlot(2, "bronze", 3)}
+    </div>`;
+
+  const restRows = sortedVoters.slice(3, 7).map((entry, i) => {
+    const safeName = entry[0].replace(/[<>&]/g, "");
+    const count = entry[1];
+    return `
+      <div class="vp-list-row">
+        <div style="display:flex;align-items:center;min-width:0;overflow:hidden;">
+          <span class="vp-rank-pill">${i + 4}</span>
+          <span style="color:#f8fafc;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeName}</span>
+        </div>
+        <span style="color:#38bdf8;font-weight:900;flex-shrink:0;margin-left:6px;">${count} VOTES</span>
+      </div>`;
+  }).join("");
+
+  const listCardHTML = restRows ? `<div class="vp-list-card">${restRows}</div>` : "";
+  listEl.innerHTML = podiumHTML + listCardHTML;
+
+  document.getElementById("voter-hof-overlay").classList.add("active");
+  playTopVoterCelebration();
+
+  setTimeout(() => {
+    speakVoice("Congratulations to the top voter!");
+  }, TV_CELEBRATION_MS);
+
+  const totalTimeMs = TV_CELEBRATION_MS + TV_VOICE_MS + TV_AFTER_PAUSE_MS;
+  setTimeout(() => {
+    document.getElementById("voter-hof-overlay").classList.remove("active");
+    startNewChampionship();
+  }, totalTimeMs);
+}
+
+
+
 
 const _hdFlagCache = {};
 
@@ -3092,10 +3790,10 @@ function getHdFlagImage(country) {
   const img = new Image(160, 160);
   const host = "cdn.jsdelivr.net";
   const path = "/gh/lipis/flag-icons@7.3.2/flags/1x1/";
-  img.onerror = () => {
+    img.onerror = () => {
     if (!img._triedFallback) {
       img._triedFallback = true;
-      img.src = "https://flagcdn.com" + code + ".png";
+      img.src = `https://flagcdn.com{code}.png`;
     }
   };
   img.src = "https://" + host + path + code + ".svg";
@@ -3112,14 +3810,16 @@ function drawCircleFlag(country, x, y, r, borderCol) {
   const ringColor = borderCol || "#ffffff";
   ctx.save();
 
-  if (FLAG_STYLE === "NEON" || FLAG_STYLE === "PULSE_CORE") {
+
+    if ((FLAG_STYLE === "NEON" || FLAG_STYLE === "PULSE_CORE") && gameState !== "SHRINK_TO_PLAY") {
     ctx.shadowColor = ringColor;
-    ctx.shadowBlur = (gameState === "SHRINK_TO_PLAY" || gameState === "BATTLE" || gameState === "DEPLOY") ? 0 : r * 0.45;
-  } else if (FLAG_STYLE !== "ORIGINAL") {
+    ctx.shadowBlur = r * 0.45;
+  } else if (FLAG_STYLE !== "ORIGINAL" && gameState !== "SHRINK_TO_PLAY") {
     ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
     ctx.shadowBlur = r * 0.25;
     ctx.shadowOffsetY = r * 0.1;
   }
+
 
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -3190,8 +3890,11 @@ function drawCircleFlag(country, x, y, r, borderCol) {
     ctx.stroke();
 
     // Sleek outer glowing energy ring
-    ctx.shadowColor = ringColor;
-    ctx.shadowBlur = (gameState === "SHRINK_TO_PLAY" || gameState === "BATTLE" || gameState === "DEPLOY") ? 0 : Math.max(6, r * 0.38);
+       // Sleek outer glowing energy ring
+    if (gameState !== "SHRINK_TO_PLAY") {
+      ctx.shadowColor = ringColor;
+      ctx.shadowBlur = Math.max(6, r * 0.38);
+    }
     ctx.beginPath();
     ctx.arc(x, y, r + Math.max(0.4, r * 0.015), 0, Math.PI * 2);
     ctx.lineWidth = Math.max(1.1, r * 0.052);
@@ -3201,7 +3904,7 @@ function drawCircleFlag(country, x, y, r, borderCol) {
 
     if (FLAG_STYLE === "NEON") {
       ctx.shadowColor = ringColor;
-      ctx.shadowBlur = Math.max(6, r * 0.38);
+      ctx.shadowBlur = Math.max(6, r * 0.35);
     }
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -3220,7 +3923,7 @@ function drawCircleFlag(country, x, y, r, borderCol) {
 const fxParticles = new Array();
 
 function breakStringIntoPieces(hitX, hitY, x1, y1, x2, y2, color) {
-  if (fxParticles.length > 80) fxParticles.splice(0, 30);
+  if (fxParticles.length > 260) fxParticles.splice(0, 40);
   const lineAngle = Math.atan2(y2 - y1, x2 - x1);
 
   for (let i = 0; i < 8; i++) {
@@ -3325,16 +4028,33 @@ function drawAndStepFx() {
 function draw() {
   ctx.clearRect(0, 0, W, H);
         ctx.save();
-  ctx.beginPath();
-  ctx.arc(CX, CY, ARENA_R, 0, Math.PI * 2);
-      const goldLeft = Math.max(0, (window.arenaGoldPulseUntil || 0) - Date.now());
-    const pulse = goldLeft / 900;
-    ctx.strokeStyle = pulse > 0 ? "#fef08a" : "#e0f2fe";
-    ctx.lineWidth = pulse > 0 ? 3 + Math.sin(pulse * Math.PI) * 3.5 : 3;
-    ctx.shadowColor = pulse > 0 ? "#facc15" : "#38bdf8";
-    ctx.shadowBlur = pulse > 0 ? 20 + Math.sin(pulse * Math.PI) * 28 : 20;
-  ctx.stroke();
-  ctx.restore();
+ctx.beginPath();
+ctx.arc(CX, CY, ARENA_R, 0, Math.PI * 2);
+
+const goldLeft = Math.max(0, (window.arenaGoldPulseUntil || 0) - Date.now());
+const redLeft = Math.max(0, (window.arenaRedPulseUntil || 0) - Date.now());
+
+if (redLeft > 0) {
+  const pulse = redLeft / 900;
+  ctx.strokeStyle = "#ff0000";
+  ctx.lineWidth = 3 + Math.sin(pulse * Math.PI) * 3.5;
+  ctx.shadowColor = "#ff0000";
+  ctx.shadowBlur = 20 + Math.sin(pulse * Math.PI) * 28;
+} else if (goldLeft > 0) {
+  const pulse = goldLeft / 900;
+  ctx.strokeStyle = "#fef08a";
+  ctx.lineWidth = 3 + Math.sin(pulse * Math.PI) * 3.5;
+  ctx.shadowColor = "#facc15";
+  ctx.shadowBlur = 20 + Math.sin(pulse * Math.PI) * 28;
+} else {
+  ctx.strokeStyle = "#e0f2fe";
+  ctx.lineWidth = 3;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 20;
+}
+
+ctx.stroke();
+ctx.restore();
 
 
 
@@ -3344,13 +4064,17 @@ function draw() {
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+  ctx.font = "900 12px Arial Black, sans-serif";
+  ctx.fillText("LIKE ❤️ = BOOST COUNTRY", CX, CY - ARENA_R * 0.76);
   ctx.fillStyle = "rgba(255,255,255,0.18)";
-  ctx.font = "900 28px Arial Black, sans-serif";
+  ctx.font = "900 22px Arial Black, sans-serif";
   ctx.fillText("@RedMoon", CX, CY);
 
-  ctx.fillStyle = "rgba(250, 204, 21, 0.50)";
-  ctx.font = "900 18px Arial Black, sans-serif";
-  ctx.fillText("SUPER CHAT = WIN NEXT ROUND 👑", CX, CY + ARENA_R * 0.22);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+  ctx.font = "900 10px Arial Black, sans-serif";
+  ctx.fillText("$1–SUPER CHAT = 3 GRAND CHAMP TITLE🏆 ", CX, CY + ARENA_R * 0.24);
+  ctx.fillText("$3–SUPER CHAT = 10 GRAND CHAMP TITLE👑", CX, CY + ARENA_R * 0.30);
   ctx.restore();
 
 
@@ -3366,12 +4090,12 @@ function draw() {
     const slot0X = CX + Math.cos(slot0Angle) * (ARENA_R * 0.62);
     const slot0Y = CY + Math.sin(slot0Angle) * (ARENA_R * 0.62);
 
-    drawCircleFlag(reigningChampion, slot0X, slot0Y, 46, (lineUpList && lineUpList[0] && lineUpList[0].stringColor) || "#ffffff");
+    drawCircleFlag(reigningChampion, slot0X, slot0Y, 38, (lineUpList && lineUpList[0] && lineUpList[0].stringColor) || "#ffffff");
 
     ctx.save();
     ctx.font = "22px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("👑", slot0X, slot0Y - 53);
+    ctx.fillText("👑", slot0X, slot0Y - 45);
     ctx.restore();
   }
 
@@ -3381,11 +4105,11 @@ function draw() {
   ctx.scale(scale, scale);
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffcc00";
-  ctx.font = "900 23px Arial Black, sans-serif";
-  ctx.fillText("THE NEXT CHAMPIONSHIP", 0, -14);
+  ctx.font = "900 15px Arial Black, sans-serif";
+  ctx.fillText("THE NEXT CHAMPIONSHIP", 0, -6);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "900 18px Arial Black, sans-serif";
-  ctx.fillText("WILL NOW BEGIN", 0, 18);
+  ctx.font = "900 13px Arial Black, sans-serif";
+  ctx.fillText("WILL NOW BEGIN", 0, 14);
   ctx.restore();
 }
 
@@ -3394,33 +4118,28 @@ function draw() {
     const elapsed = window.revealJumpElapsed || 0;
     const stepGap = 0.30;
     const jumpDur = 1.20;
-    const BIG_SLOT_R = 46;
+    const BIG_SLOT_R = 38;
 
     ctx.save();
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffcc00";
-    ctx.font = "900 23px Arial Black, sans-serif";
-    ctx.fillText("THE NEXT CHAMPIONSHIP", CX, CY - 14);
+    ctx.font = "900 15px Arial Black, sans-serif";
+    ctx.fillText("THE NEXT CHAMPIONSHIP", CX, CY - 6);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "900 18px Arial Black, sans-serif";
-    ctx.fillText("WILL NOW BEGIN", CX, CY + 18);
+    ctx.font = "900 13px Arial Black, sans-serif";
+    ctx.fillText("WILL NOW BEGIN", CX, CY + 14);
     ctx.restore();
 
     const cEl = typeof canvas !== "undefined" ? canvas : document.querySelector("canvas");
     const cRect = cEl ? cEl.getBoundingClientRect() : null;
     const barEl = document.getElementById("top-flags-bar");
 
-            const shellEl = document.getElementById("game-shell") || document.body;
-    const sRect = shellEl.getBoundingClientRect();
-    const shellScale = sRect.width ? (sRect.width / 1280) : 1;
-
-        let flyLayer = document.getElementById("fly-flags-layer");
-    if (!flyLayer || flyLayer.parentElement !== shellEl) {
-      if (flyLayer) flyLayer.remove();
+    let flyLayer = document.getElementById("fly-flags-layer");
+    if (!flyLayer) {
       flyLayer = document.createElement("div");
       flyLayer.id = "fly-flags-layer";
-      flyLayer.style.cssText = "position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:99;overflow:hidden;";
-      shellEl.appendChild(flyLayer);
+      flyLayer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9999;";
+      document.body.appendChild(flyLayer);
     }
     flyLayer.style.display = "block";
 
@@ -3468,22 +4187,22 @@ function draw() {
         const iconEl = barChildren.at(Math.min(barIdx, Math.max(0, barChildren.length - 1))) || barEl;
         const iRect = iconEl.getBoundingClientRect();
 
-                       const startScreenX = (iRect.left + iRect.width * 0.5 - sRect.left) / shellScale;
-        const startScreenY = (iRect.top + iRect.height * 0.5 - sRect.top) / shellScale;
+        const startScreenX = iRect.left + iRect.width * 0.5;
+        const startScreenY = iRect.top + iRect.height * 0.5;
 
-        const targetScreenX = (cRect.left - sRect.left) / shellScale + sx;
-        const targetScreenY = (cRect.top - sRect.top) / shellScale + sy;
+        const scaleX = cRect.width / W;
+        const scaleY = cRect.height / H;
+        const targetScreenX = cRect.left + sx * scaleX;
+        const targetScreenY = cRect.top + sy * scaleY;
 
-        const startSize = Math.max(24, (iRect.width / shellScale) || 30);
-        const endSize = Math.round((BIG_SLOT_R * 2) * (80 / 70));
+        const startSize = Math.max(24, iRect.width || 26);
+        const endSize = Math.round((BIG_SLOT_R * 2 * scaleX) * (80 / 70));
 
-        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const curSize = startSize + (endSize - startSize) * t;
+
         const arcLift = Math.sin(t * Math.PI) * 58;
-
-                const curX = startScreenX + (targetScreenX - startScreenX) * ease;
-        const curY = startScreenY + (targetScreenY - startScreenY) * ease - arcLift;
-        const curSize = startSize + (endSize - startSize) * ease;
-
+        const curX = startScreenX + (targetScreenX - startScreenX) * t;
+        const curY = startScreenY + (targetScreenY - startScreenY) * t - arcLift;
         const neonCol = item.stringColor || NEON_PALETTE.at(i % NEON_PALETTE.length);
 
         if (!flyCanvas) {
@@ -3550,48 +4269,11 @@ function draw() {
           fCtx.fillRect(10, 10, 140, 140);
         }
 
-                        if (FLAG_STYLE === "COIN") {
-          const coinRim = fCtx.createRadialGradient(80, 80, 70 * 0.78, 80, 80, 70);
-          coinRim.addColorStop(0, "rgba(0, 0, 0, 0)");
-          coinRim.addColorStop(0.6, "rgba(255, 255, 255, 0.22)");
-          coinRim.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-          fCtx.fillStyle = coinRim;
-          fCtx.fillRect(10, 10, 140, 140);
-        } else if (FLAG_STYLE === "STUDIO") {
-          const studioGrad = fCtx.createLinearGradient(80, 10, 80, 150);
-          studioGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-          studioGrad.addColorStop(0.5, "rgba(0, 0, 0, 0)");
-          studioGrad.addColorStop(1, "rgba(0, 0, 0, 0.28)");
-          fCtx.fillStyle = studioGrad;
-          fCtx.fillRect(10, 10, 140, 140);
-        } else if (FLAG_STYLE === "3D") {
-          const sphereShade = fCtx.createRadialGradient(
-            80 - 70 * 0.15, 80 - 70 * 0.2, 70 * 0.35,
-            80, 80 + 70 * 0.05, 70
-          );
-          sphereShade.addColorStop(0, "rgba(0, 0, 0, 0)");
-          sphereShade.addColorStop(0.68, "rgba(0, 0, 0, 0.12)");
-          sphereShade.addColorStop(0.9, "rgba(0, 0, 0, 0.45)");
-          sphereShade.addColorStop(1, "rgba(0, 0, 0, 0.78)");
-          fCtx.fillStyle = sphereShade;
-          fCtx.fillRect(10, 10, 140, 140);
-        }
-
         fCtx.restore();
 
-        fCtx.save();
-        if (FLAG_STYLE === "NEON") {
-          fCtx.shadowColor = neonCol;
-          fCtx.shadowBlur = 14;
-        }
-        fCtx.beginPath();
-        fCtx.arc(80, 80, 70, 0, Math.PI * 2);
-        fCtx.lineWidth = 5;
-        fCtx.strokeStyle = neonCol;
-        fCtx.stroke();
-        fCtx.restore();
         fCtx.save();
         if (FLAG_STYLE === "PULSE_CORE") {
+
           fCtx.beginPath();
           fCtx.arc(80, 80, 67.5, 0, Math.PI * 2);
           fCtx.lineWidth = 5;
@@ -3623,7 +4305,7 @@ function draw() {
 
 
 flyCanvas.style.cssText = `
-  position:absolute;
+  position:fixed;
   left:${curX - curSize / 2}px;
   top:${curY - curSize / 2}px;
   width:${curSize}px;
@@ -3632,6 +4314,7 @@ flyCanvas.style.cssText = `
   display:block;
   pointer-events:none;
 `;
+
         continue;
       }
 
@@ -3708,12 +4391,13 @@ flyCanvas.style.cssText = `
 
   // Animate each finalist BIG in center, then shrink & glide into its playing spot
     // Animate each finalist BIG in center, then rapidly shrink & place into its playing spot
-  if (window.finalWarSpotlight) {
+    if (window.finalWarSpotlight) {
     const sp = window.finalWarSpotlight;
     if (sp.movingToSlot) {
-      sp.x += (sp.targetX - sp.x) * 0.32;
-      sp.y += (sp.targetY - sp.y) * 0.32;
-      sp.scale += (0.85 - sp.scale) * 0.32;
+      const step = Math.min(1, (window.gameDt || 0.016) * 19);
+      sp.x += (sp.targetX - sp.x) * step;
+      sp.y += (sp.targetY - sp.y) * step;
+      sp.scale += (0.85 - sp.scale) * step;
     }
     ctx.save();
     const r = 14 * sp.scale;
@@ -3752,33 +4436,37 @@ flyCanvas.style.cssText = `
       if (f.eliminated) continue;
       if (gameState === "ROUND_END") continue;
       
-                    ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = f.country.color;
-      ctx.lineWidth = 1.85;
-      ctx.beginPath();
-      for (const st of f.strings) {
-        if (!st.alive) continue;
-        const tx = f.x + (st.ax - f.x) * p;
-        const ty = f.y + (st.ay - f.y) * p;
-        ctx.moveTo(f.x, f.y);
-        ctx.lineTo(tx, ty);
-      }
-      ctx.stroke();
+              ctx.save();
+ctx.imageSmoothingEnabled = false;
+ctx.shadowBlur = 0;
+ctx.globalAlpha = 0.95;
+ctx.strokeStyle = f.country.color;
+ctx.lineWidth = 1.85;
+ctx.beginPath();
+for (const st of f.strings) {
+  if (!st.alive) continue;
+  const tx = f.x + (st.ax - f.x) * p;
+  const ty = f.y + (st.ay - f.y) * p;
+  ctx.moveTo(f.x, f.y);
+  ctx.lineTo(tx, ty);
+}
+ctx.stroke();
 
-      // Only draw anchor dots once strings touch the arena wall (prevents Android GPU wedge glitch during deploy)
-      if (p >= 0.98) {
-        ctx.fillStyle = f.country.color;
-        ctx.beginPath();
-        for (const st of f.strings) {
-          if (!st.alive) continue;
-          ctx.rect(st.ax - 1.8, st.ay - 1.8, 3.6, 3.6);
-        }
-        ctx.fill();
-      }
-      ctx.restore();
+ctx.fillStyle = f.country.color;
+ctx.beginPath();
+for (const st of f.strings) {
+  if (!st.alive) continue;
+  const tx = f.x + (st.ax - f.x) * p;
+  const ty = f.y + (st.ay - f.y) * p;
+  ctx.moveTo(tx + 2.2, ty);
+  ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
+}
+ctx.fill();
+ctx.restore();
+
+
+
+
 }
 
               for (const f of fighters) {
@@ -3811,8 +4499,7 @@ flyCanvas.style.cssText = `
       ctx.restore();
     }
     if (typeof drawAndStepFx === "function") drawAndStepFx();
-    if (!window._burstPieces) window._burstPieces = [];
-        if (!window._burstPieces) window._burstPieces = new Array();
+        if (!window._burstPieces) window._burstPieces = [];
     for (const f of fighters) {
       if (f.eliminated && !f._didBurst) {
         f._didBurst = true;
@@ -3924,7 +4611,7 @@ flyCanvas.style.cssText = `
     const slot0Angle = Math.PI * 0.65;
     const slot0X = CX + Math.cos(slot0Angle) * (ARENA_R * 0.62);
     const slot0Y = CY + Math.sin(slot0Angle) * (ARENA_R * 0.62);
-    const endR = 46;
+    const endR = 38;
 
     const curX = startX + (slot0X - startX) * easeT;
     const curY = startY + (slot0Y - startY) * easeT;
@@ -3959,7 +4646,7 @@ flyCanvas.style.cssText = `
     alpha = 1.0;
   }
 
-  if (elapsed <= 5.50) {
+  if (elapsed <= 5.50 || skipSlotGlide) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(CX, CY + 6);
@@ -4007,9 +4694,9 @@ function loop(now) {
     requestAnimationFrame(loop);
     return;
   }
-  const rawDt = Math.min((now - lastTime) / 1000, 0.05);
-window.gameDt = window.gameDt ? (window.gameDt * 0.85 + rawDt * 0.15) : rawDt;
-const dt = window.gameDt;
+    const rawDt = Math.min((now - lastTime) / 1000, 0.033);
+  window.gameDt = rawDt;
+  const dt = rawDt;
   lastTime = now;
   try {
                   if (gameState === "INTRO") {
@@ -4065,7 +4752,7 @@ const dt = window.gameDt;
           }
         }
 
-        const allLandedTime = totalJumpers > 0 ? ((totalJumpers - 1) * stepGap + jumpDur) : 0.2;
+                const allLandedTime = totalJumpers > 0 ? ((totalJumpers - 1) * stepGap + jumpDur) : 0.2;
         if (window.revealJumpElapsed >= allLandedTime + 0.65) {
           window.revealJumpStarted = false;
           window.revealJumpElapsed = 0;
@@ -4074,6 +4761,27 @@ const dt = window.gameDt;
           const flyLayer = document.getElementById("fly-flags-layer");
           if (flyLayer) flyLayer.innerHTML = "";
           startShrinkToBattle();
+        }
+
+      } else if (gameState === "SHRINK_TO_PLAY") {
+        window.shrinkElapsed = (window.shrinkElapsed || 0) + dt;
+        const dur = 1.15;
+        const t = Math.min(1, window.shrinkElapsed / dur);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+        if (window.shrinkingFlags) {
+          for (const sh of window.shrinkingFlags) {
+            sh.r = 38 - (38 - 12) * ease;
+            const curR = ARENA_R * (0.62 - (0.62 - 0.30) * ease);
+            sh.x = CX + Math.cos(sh.angle) * curR;
+            sh.y = CY + Math.sin(sh.angle) * curR;
+          }
+        }
+
+        if (t >= 1) {
+          window.shrinkingFlags = null;
+          if (typeof playStringFanArpeggio === "function") playStringFanArpeggio();
+          launchBattle();
         }
 
       } else if (gameState === "DEPLOY") {
@@ -4166,16 +4874,9 @@ const dt = window.gameDt;
   const s = String(champSecondsLeft % 60).padStart(2, "0");
   document.getElementById("champ-timer").textContent = `${m}:${s}`;
 }, 1000);
-  document.addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      }
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock("landscape");
-      }
-    } catch (e) {}
-  });
+document.body.addEventListener("click", () => {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}, { once: true });
 resize();
 startNewChampionship();
 requestAnimationFrame(loop);
@@ -4190,9 +4891,13 @@ function toggleGamePause() {
   }
 }
 
-function setTermuxConnected(connected) {
+window._wsTermuxOk = false;
+window._httpTermuxOk = false;
+
+function setTermuxConnected() {
   const dot = document.getElementById("termux-dot");
   if (!dot) return;
+  const connected = Boolean(window._wsTermuxOk || window._httpTermuxOk);
   dot.style.background = connected ? "#22c55e" : "#ef4444";
   dot.style.boxShadow = connected ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
 }
@@ -4201,10 +4906,11 @@ function setTermuxConnected(connected) {
 setInterval(async () => {
   try {
     const res = await fetch("http://localhost:7700/votes", { cache: "no-store" });
-    setTermuxConnected(res.ok);
+    window._httpTermuxOk = res.ok;
   } catch (e) {
-    setTermuxConnected(false);
+    window._httpTermuxOk = false;
   }
+  setTermuxConnected();
 }, 2000);
 </script>
 <script>
@@ -4219,43 +4925,424 @@ function lockBgToWheel() {
 window.addEventListener('load', lockBgToWheel);
 window.addEventListener('resize', lockBgToWheel);
 setTimeout(lockBgToWheel, 300);
-document.addEventListener("click", () => {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
-}, { once: true });
 </script>
+<style>
+  #sub-alert-banner {
+    position: fixed;
+    top: 138px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.7);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.96), rgba(15, 23, 42, 0.96));
+    border: 2px solid #4ade80;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.7);
+    border-radius: 999px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+  #sub-alert-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .sub-badge {
+    background: #facc15;
+    color: #000;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  #sub-alert-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 4px #000;
+  }
+</style>
+
+<div id="sub-alert-banner">
+  <span class="sub-badge">NEW SUB ❤️</span>
+  <span id="sub-alert-name">Viewer</span>
+</div>
+
 <script>
-  function fitExact16x9() {
-    const shell = document.getElementById("game-shell");
-    if (!shell) return;
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const scale = Math.min(vw / 1280, vh / 720);
-    shell.style.position = "fixed";
-    shell.style.left = "50%";
-    shell.style.top = "50%";
-    shell.style.width = "1280px";
-    shell.style.height = "720px";
-    shell.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  const SE_JWT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjaXRhZGVsIiwiZXhwIjoxODExNjYzNzIzLCJqdGkiOiJjZWY5MTQyYS1jNmYxLTQ4ZDUtOTlkNy05ZjVjNmQ2Zjk5NTUiLCJjaGFubmVsIjoiNmIwZTdkNmJhY2E4Y2JjZjI1NTJlYzAxIiwicm9sZSI6Im93bmVyIiwiYXV0aFRva2VuIjoiTkNUT1Q0VGU1RGxjeVJxTHF2RndKWnJKREJOTEZxeElBMkRNMnVveTV0Zkd6YmE4IiwidXNlciI6IjZiMGU3ZDZiYWNhOGNiY2YyNTUyZWMwMCIsInVzZXJfaWQiOiIyOGUwNjg2NC1hMGVjLTQ3MmEtOWIzYy05OWJhYTY0ZjNkNTIiLCJ1c2VyX3JvbGUiOiJjcmVhdG9yIiwicHJvdmlkZXIiOiJ5b3V0dWJlIiwicHJvdmlkZXJfaWQiOiJVQ0t1enlPTkdSUXRrb3I1cFpBTFFEaVEiLCJjaGFubmVsX2lkIjoiZjg3ZWNiMDAtOTAwZS00MTQ2LTlkNDgtMGEyZmUzMjQzNjdkIiwiY3JlYXRvcl9pZCI6IjBjMzk5ZGZhLWQyZDAtNGQ1MC05ZDEzLWFkMGIxMzFkYTRkMyJ9.IN9kQBIBBWEbaituV5AaBVNA-8HApbD5G5gJh00oLFM";
+  const subAlertQueue = [];
+  let subAlertShowing = false;
+  window.grandChampSuperQueue = window.grandChampSuperQueue || [];
+
+  // Crowns a country as Grand Champion
+    function awardGrandChampionNow(countryObj, donorName = "VIP", bonusTitles = 1) {
+    if (!countryObj) return;
+    champWins[countryObj.name] = (champWins[countryObj.name] || 0) + 1;
+    renderTopBars();
+    if (bonusTitles > 1) hallOfFame[countryObj.name] = (hallOfFame[countryObj.name] || 0) + (bonusTitles - 1);
+    window.finalWarChampion = countryObj;
+    reigningChampion = countryObj;
+    showSubscriberPopup(`${donorName} → ${countryObj.name}`, "GRAND CHAMPION 👑", false);
+    gameState = "GRAND_CHAMP";
+    triggerGrandChampion();
   }
 
-  window.addEventListener("load", () => {
-    fitExact16x9();
-    if (typeof resize === "function") resize();
-  });
-  window.addEventListener("resize", fitExact16x9);
-  window.addEventListener("orientationchange", () => setTimeout(fitExact16x9, 150));
-  document.addEventListener("fullscreenchange", () => setTimeout(fitExact16x9, 150));
-  fitExact16x9();
+  // Safely process queued $3+ Super Chats between rounds so 2 donors never overwrite each other
+  const _origPrepareNextRound = prepareNextRound;
+  prepareNextRound = function() {
+    if (window.grandChampSuperQueue && window.grandChampSuperQueue.length > 0) {
+      const nextGc = window.grandChampSuperQueue.shift();
+      awardGrandChampionNow(nextGc.country, nextGc.donor, nextGc.titles || 1);
+      return;
+    }
+    return _origPrepareNextRound.apply(this, arguments);
+  };
 
-  document.addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-    } catch (e) {}
-    setTimeout(fitExact16x9, 200);
+  // Owner/Mod Chat Access: "[Country] grand win" or "[Country] 5 grand win" triggers Grand Champion immediately
+  const _origRegisterVote = registerVote;
+  registerVote = function(user, message, isSuperChat = false, isOwnerOrMod = false) {
+    const raw = String(message || "").trim();
+    const gcMatch = raw.match(/^(.+?)(?:\s+(\d+))?\s+grand\s+win$/i);
+    if (gcMatch && isOwnerOrMod) {
+      const gcCountry = parseVote(gcMatch[1]);
+      const count = Math.max(1, parseInt(gcMatch[2] || "1", 10));
+      if (gcCountry) {
+        awardGrandChampionNow(gcCountry, user || "RedMoon", count);
+        return;
+      }
+    }
+    return _origRegisterVote.apply(this, arguments);
+  };
+window._scPauseQueue = [];
+window._scPauseActive = false;
+
+function formatAnyCurrency(amount, currencyCode) {
+  const num = Number(amount || 0);
+  const code = String(currencyCode || "").toUpperCase().trim();
+  if (!code) return String(amount || "SUPER CHAT");
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: code,
+      maximumFractionDigits: num % 1 === 0 ? 0 : 2
+    }).format(num);
+  } catch (e) {
+    return `${num} ${code}`;
+  }
+}
+
+function triggerSuperChatPause(donorName, amount, currencyCode, messageText) {
+  const formattedAmt = typeof amount === "number"
+    ? formatAnyCurrency(amount, currencyCode)
+    : String(amount || "SUPER CHAT").trim();
+
+  window._scPauseQueue.push({
+    name: String(donorName || "VIP").trim(),
+    amountText: formattedAmt,
+    msg: String(messageText || "").trim()
   });
+  processSuperChatPause();
+}
+
+function launchSuperChatConfetti(durationMs) {
+  const cvs = document.getElementById("sc-confetti-canvas");
+  if (!cvs) return;
+  const ctx2 = cvs.getContext("2d");
+  cvs.width = cvs.offsetWidth || 360;
+  cvs.height = cvs.offsetHeight || 360;
+  cvs.style.display = "block";
+  
+  const colors = ["#fde047", "#facc15", "#ff0055", "#38bdf8", "#4ade80", "#ffffff", "#fb923c"];
+  const pieces = Array.from({ length: 85 }, () => ({
+    x: cvs.width * 0.5 + (Math.random() - 0.5) * 60,
+    y: cvs.height * 0.45,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -Math.random() * 10 - 3,
+    size: Math.random() * 7 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25
+  }));
+  
+  const endAt = Date.now() + durationMs;
+  
+  function frame() {
+    if (Date.now() > endAt) {
+      ctx2.clearRect(0, 0, cvs.width, cvs.height);
+      cvs.style.display = "none";
+      return;
+    }
+    ctx2.clearRect(0, 0, cvs.width, cvs.height);
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28; // gravity
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+      ctx2.save();
+      ctx2.translate(p.x, p.y);
+      ctx2.rotate(p.rot);
+      ctx2.fillStyle = p.color;
+      ctx2.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx2.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function playSuperChatCelebrationSound() {
+  // Full 2.0-second stadium fanfare + bass drop + sparkle chimes
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ac = new AudioCtx();
+    const now = ac.currentTime;
+
+    // 1. Epic 2-second brass/synth fanfare progression (C5 -> E5 -> G5 -> C6 sustained)
+    const fanfare = [
+      { f: 523.25, t: 0.00, d: 0.25 },
+      { f: 659.25, t: 0.22, d: 0.25 },
+      { f: 783.99, t: 0.44, d: 0.28 },
+      { f: 1046.50, t: 0.70, d: 1.25 },
+      { f: 1318.51, t: 0.75, d: 1.20 }
+    ];
+
+    fanfare.forEach(n => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, now + n.t);
+
+      gain.gain.setValueAtTime(0.001, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + n.t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.05);
+    });
+
+    // 2. Deep celebration bass punch at 0.7s
+    const bass = ac.createOscillator();
+    const bassGain = ac.createGain();
+    bass.type = "sine";
+    bass.frequency.setValueAtTime(130.81, now + 0.70);
+    bass.frequency.exponentialRampToValueAtTime(55, now + 1.85);
+    bassGain.gain.setValueAtTime(0.32, now + 0.70);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.95);
+    bass.connect(bassGain);
+    bassGain.connect(ac.destination);
+    bass.start(now + 0.70);
+    bass.stop(now + 2.0);
+  } catch (e) {}
+}
+
+function processSuperChatPause() {
+  if (window._scPauseActive || window._scPauseQueue.length === 0) return;
+  window._scPauseActive = true;
+
+  const item = window._scPauseQueue.shift();
+
+  // 1. Pause game & lock normal game voice
+  window.isGamePaused = true;
+  window._scVoiceLock = true;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  // 2. Show Red & Black Overload Banner + Red Ring Flash + Confetti
+  const banner = document.getElementById("sc-arena-banner");
+  const amtEl = document.getElementById("sc-banner-amount");
+  const nameEl = document.getElementById("sc-banner-name");
+  const msgEl = document.getElementById("sc-banner-msg");
+
+  if (banner && amtEl && nameEl && msgEl) {
+    amtEl.textContent = item.amountText;
+    nameEl.textContent = item.name;
+    msgEl.textContent = item.msg;
+    msgEl.style.display = item.msg ? "block" : "none";
+    banner.style.display = "flex";
+    banner.classList.add("sc-active");
+    banner.style.transform = "scale(0.6)";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { banner.style.transform = "scale(1)"; });
+    });
+  }
+
+  window.arenaRedPulseUntil = Date.now() + 4500;
+  launchSuperChatConfetti(4200);
+  playSuperChatCelebrationSound();
+
+  // Helper to close banner FIRST, then run next queued Super Chat or resume game
+  let resumed = false;
+  function resumeAfterVoice() {
+    if (resumed) return;
+    resumed = true;
+    setTimeout(() => {
+      if (banner) {
+        banner.classList.remove("sc-active");
+        banner.style.transform = "scale(0.6)";
+      }
+      setTimeout(() => {
+        if (banner && window._scPauseQueue.length === 0) {
+          banner.style.display = "none";
+        }
+        window._scPauseActive = false;
+        if (window._scPauseQueue.length > 0) {
+          processSuperChatPause();
+        } else {
+          window._scVoiceLock = false;
+          window.isGamePaused = false;
+          if (window.grandChampSuperQueue && window.grandChampSuperQueue.length > 0) {
+            const nextGc = window.grandChampSuperQueue.shift();
+            awardGrandChampionNow(nextGc.country, nextGc.donor, nextGc.titles || 1);
+          }
+        }
+      }, 240);
+    }, 500);
+  }
+
+  // 3. Wait 2.0s for celebration sound to finish, then speak ONLY "Thank you so much!"
+  setTimeout(() => {
+    const phrase = "Thank you so much!";
+    if (typeof speakVoice === "function") {
+      window._scVoiceLock = false;
+      speakVoice(phrase);
+      window._scVoiceLock = true;
+    }
+
+    if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+      setTimeout(resumeAfterVoice, 1400);
+    } else if ("speechSynthesis" in window) {
+      const checkDone = setInterval(() => {
+        if (!window.speechSynthesis.speaking) {
+          clearInterval(checkDone);
+          resumeAfterVoice();
+        }
+      }, 100);
+      setTimeout(() => { clearInterval(checkDone); resumeAfterVoice(); }, 2500);
+    } else {
+      setTimeout(resumeAfterVoice, 1400);
+    }
+  }, 2000);
+}
+
+
+
+  function showSubscriberPopup(username, badgeText = "NEW SUB ❤️", announce = true) {
+    const cleanName = String(username || "Viewer").trim();
+    if (!cleanName) return;
+    subAlertQueue.push({ name: cleanName, badge: badgeText, announce });
+    processSubAlertQueue();
+  }
+
+  function processSubAlertQueue() {
+    if (subAlertShowing || subAlertQueue.length === 0) return;
+
+    if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+      setTimeout(processSubAlertQueue, 800);
+      return;
+    }
+
+    subAlertShowing = true;
+    const item = subAlertQueue.shift();
+    const banner = document.getElementById("sub-alert-banner");
+    const nameEl = document.getElementById("sub-alert-name");
+    const badgeEl = banner ? banner.querySelector(".sub-badge") : null;
+
+    if (banner && nameEl) {
+      if (badgeEl) badgeEl.textContent = item.badge;
+      nameEl.textContent = item.name;
+      banner.classList.add("show");
+      if (typeof playTone === "function") playTone(880, 0.18, "triangle", 0.25);
+      if (item.announce && typeof speakVoice === "function") {
+        speakVoice(`Thank you for subscribing, ${item.name}!`);
+      }
+    }
+
+    setTimeout(() => {
+      if (banner) banner.classList.remove("show");
+      setTimeout(() => {
+        subAlertShowing = false;
+        processSubAlertQueue();
+      }, 400);
+    }, 3800);
+  }
+
+  (function connectStreamElementsNative() {
+    if (!SE_JWT_TOKEN) return;
+    let pingTimer = null;
+    const seHost = ["real", "://streamelements.com"].join("");
+    const seUrl = ["wss:", "", seHost, "socket.io", "?EIO=3&transport=websocket"].join("/");
+
+    function connect() {
+      const ws = new WebSocket(seUrl);
+      ws.onopen = () => console.log("StreamElements Socket Open");
+
+      ws.onmessage = (e) => {
+        const msg = String(e.data || "");
+        if (msg.startsWith("0")) {
+          ws.send("40");
+          ws.send('42["authenticate",{"method":"jwt","token":"' + SE_JWT_TOKEN + '"}]');
+          clearInterval(pingTimer);
+          pingTimer = setInterval(() => {
+            if (ws.readyState === 1) ws.send("2");
+          }, 20000);
+        } else if (msg.startsWith("42")) {
+          try {
+            const parsed = JSON.parse(msg.slice(2));
+            const eventName = parsed[0];
+            const ev = parsed[1];
+            if (eventName === "authenticated") {
+              console.log("StreamElements Authenticated!");
+            } else if (eventName === "event" && ev && ev.data) {
+              if (ev.type === "subscriber") {
+                showSubscriberPopup(ev.data.username, "NEW SUB ❤️", true);
+              } else if (ev.type === "superchat") {
+                const donor = ev.data.username || "VIP";
+                const chatMsg = ev.data.message || "";
+                const amt = Number(ev.data.amount || 0);
+                const curr = String(ev.data.currency || "USD").toUpperCase();
+          triggerSuperChatPause(donor, amt, curr, chatMsg);
+                const isGrandTier = (curr === "INR") ? (amt >= 250) : (amt >= 3);
+                const targetCountry = parseVote(chatMsg);
+
+                if (isGrandTier && targetCountry) {
+                  window.grandChampSuperQueue.push({
+                    country: targetCountry,
+                    donor: `${donor} (${amt} ${curr})`
+                  });
+                  showSubscriberPopup(`${donor} → ${targetCountry.name}`, "GC QUEUED 👑", false);
+                } else {
+                  showSubscriberPopup(`${donor} (${amt} ${curr})`, "WIN NEXT ROUND 👑", false);
+                  if (chatMsg && typeof registerVote === "function") {
+                    registerVote(donor, chatMsg, true, false);
+                  }
+                }
+              }
+            }
+          } catch (err) {}
+        }
+      };
+
+      ws.onclose = () => {
+        clearInterval(pingTimer);
+        setTimeout(connect, 3000);
+      };
+    }
+
+    connect();
+  })();
 </script>
 </body>
 </html>
