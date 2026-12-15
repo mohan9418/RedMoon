@@ -2253,7 +2253,67 @@ function playCrispCutSound(ballIndex) {
     playGlassyMetallicNote(ctx, phrase[i].f, now + phrase[i].t);
   }
 }
+let ytPollTimer = null;
+let ytNextPageToken = "";
+let ytLiveChatId = "";
 
+function openSetup() {
+  document.getElementById("api-key-input").value = localStorage.getItem("rm_yt_key") || "";
+  document.getElementById("video-id-input").value = localStorage.getItem("rm_yt_vid") || "";
+  document.getElementById("yt-modal").classList.add("open");
+}
+function closeSetup() { document.getElementById("yt-modal").classList.remove("open"); }
+function testVote() {
+  const inp = document.getElementById("test-vote-input");
+  if (inp.value.trim()) {
+    registerVote("RedMoon", inp.value.trim());
+    document.getElementById("yt-log").textContent = "Vote added: " + inp.value;
+    inp.value = "";
+  }
+}
+async function connectYouTubeLive() {
+  const apiKey = document.getElementById("api-key-input").value.trim();
+  const videoId = document.getElementById("video-id-input").value.trim();
+  const log = document.getElementById("yt-log");
+  if (!apiKey || !videoId) { log.textContent = "Enter both API Key and Video ID."; return; }
+  localStorage.setItem("rm_yt_key", apiKey);
+  localStorage.setItem("rm_yt_vid", videoId);
+  log.textContent = "Connecting to YouTube Live Chat...";
+  try {
+    const res = await fetch(`https://googleapis.com{videoId}&key=${apiKey}`);
+    const data = await res.json();
+    if (!data.items || !data.items.length || !data.items.liveStreamingDetails?.activeLiveChatId) {
+      log.textContent = "Stream not live yet or invalid Video ID / API Key.";
+      return;
+    }
+    ytLiveChatId = data.items.liveStreamingDetails.activeLiveChatId;
+    ytNextPageToken = "";
+    log.textContent = "CONNECTED!";
+    setTimeout(closeSetup, 600);
+    if (ytPollTimer) clearTimeout(ytPollTimer);
+    pollYouTubeChat(apiKey);
+  } catch (err) {
+    log.textContent = "Network error: " + err.message;
+  }
+}
+
+async function pollYouTubeChat(apiKey) {
+  try {
+    let url = `https://googleapis.com{ytLiveChatId}&part=snippet,authorDetails&key=${apiKey}`;
+    if (ytNextPageToken) url += `&pageToken=${ytNextPageToken}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.items) {
+      for (const item of data.items) {
+        registerVote(item.authorDetails?.displayName || "Viewer", item.snippet?.displayMessage || "");
+      }
+      ytNextPageToken = data.nextPageToken || ytNextPageToken;
+    }
+    ytPollTimer = setTimeout(() => pollYouTubeChat(apiKey), Math.max(data.pollingIntervalMillis || 2500, 2000));
+  } catch (e) {
+    ytPollTimer = setTimeout(() => pollYouTubeChat(apiKey), 4000);
+  }
+}
 
 let hallOfFame = {};
 let champWins = {};
@@ -2450,7 +2510,7 @@ window.noDeathCountries = window.noDeathCountries || new Set();
 window.nextRoundSuperQueue = window.nextRoundSuperQueue || [];
 const COUNTRY_JAIL_PRICES = {
   // 25 Carry-Over Countries
-  "AZERBAIJAN": "₼2", "ARGENTINA": "ARS 2000", "BANGLADESH": "৳120", "BELGIUM": "€1",
+  "INDIA": "₹40", "ARGENTINA": "ARS 2000", "BANGLADESH": "৳120", "BELGIUM": "€1",
   "BRAZIL": "R$6", "CANADA": "CA$1", "CHINA": "¥7", "ENGLAND": "£1",
   "FRANCE": "€1", "GERMANY": "€1", "INDONESIA": "Rp18K", "JAPAN": "¥160",
   "MEXICO": "MX$20", "NORTH KOREA": "₩900", "PORTUGAL": "€1", "RUSSIA": "₽100",
@@ -2530,8 +2590,8 @@ pricesHTML += `<div class="jail-price-cell" style="font-size:${pSize};letter-spa
 renderJailUI();
 // ===== 25 CARRY-OVER COUNTRIES (STAY JAILED AFTER FINAL WAR UNTIL RESCUED OR RESET) =====
 const PERMANENT_JAIL_COUNTRIES = [
-  "ARGENTINA", "AZERBAIJAN", "BANGLADESH", "BELGIUM", "BRAZIL", "CANADA",
-  "CHINA", "ENGLAND", "FRANCE", "GERMANY",
+  "ARGENTINA", "BANGLADESH", "BELGIUM", "BRAZIL", "CANADA",
+  "CHINA", "ENGLAND", "FRANCE", "GERMANY", "INDIA",
   "INDONESIA", "JAPAN", "MEXICO", "NORTH KOREA", "PORTUGAL",
   "RUSSIA", "SAUDI ARABIA", "SOUTH AFRICA", "SOUTH KOREA", "SPAIN",
   "SRI LANKA", "THAILAND", "TURKEY", "UK", "USA"
@@ -2644,22 +2704,7 @@ function checkExactWinCommand(text) {
   if (!match) return null;
   return parseVote(match[1]);
 }
-function boostActiveFighter(countryName) {
-  if (gameState !== "BATTLE" || !Array.isArray(fighters)) return false;
-  const target = fighters.find(f => !f.eliminated && f.country && f.country.name === countryName);
-  if (!target) return false;
 
-  // Repair 1 broken string (capped at 50 max so rounds never become endless)
-  const deadStrings = target.strings.filter(s => !s.alive);
-  if (deadStrings.length > 0 && (target.strings.length - deadStrings.length) < 50) {
-    const pick = deadStrings[Math.floor(Math.random() * deadStrings.length)];
-    pick.alive = true;
-  }
-
-  // Trigger a quick 0.45s visual glow/size pulse on the ball
-  target.boostPulseUntil = performance.now() + 450;
-  return true;
-}
 function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) {
   const cleanMsg = String(message || "").trim();
   if (!cleanMsg) return;
@@ -2700,17 +2745,6 @@ function registerVote(user, message, isSuperChat = false, isOwnerOrMod = false) 
       window.nextRoundSuperQueue.push(c.name);
     }
 
-                const activeBall =
-      gameState === "BATTLE" && Array.isArray(fighters)
-        ? fighters.find((f) => !f.eliminated && f.country && f.country.name === c.name)
-        : null;
-
-    if (activeBall) {
-      activeBall.speedBoostUntil = performance.now() + 3000;
-      activeBall.trail = activeBall.trail || [];
-    }
-
-    // NO "else" HERE — so playing countries ALSO get +1 VOTE for next round!
     votes[c.name] = (votes[c.name] || 0) + 1;
     lastVoterByCountry[c.name] = user || "Viewer";
 
@@ -2947,16 +2981,16 @@ function applySingleLikeStep(count) {
   }
   lastKnownLikes = count;
 
-  // Check 100-like jail goal on every single +1 tick
+  // Check 20-like jail goal on every single +1 tick
   if (window.bannedCountries && window.bannedCountries.length > 0) {
     if (window.jailLikesStart === null) {
       window.jailLikesStart = count;
     }
-    if (count - window.jailLikesStart >= 100) {
+    if (count - window.jailLikesStart >= 20) {
       window.jailLikesStart = null;
       resetJail();
       if (typeof showSubscriberPopup === "function") {
-        showSubscriberPopup("100 LIKES REACHED! JAIL RESET!", "JAILBREAK 🔓", false);
+        showSubscriberPopup("20 LIKES REACHED! JAIL RESET!", "JAILBREAK 🔓", false);
       }
     }
   } else {
@@ -3341,13 +3375,8 @@ lineUpList = [...votedOnly, ...randPool].slice(0, 6).map((c, idx) => {
       .map(item => item.country.name)
   );
 assignLineUpStringColors();
-   // Consume votes for ALL countries entering this round (including the champion!)
-  for (const item of lineUpList) {
-    if (item && item.country) {
-      delete votes[item.country.name];
-      delete lastVoterByCountry[item.country.name];
-    }
-  }
+  votes = {};
+  lastVoterByCountry = {};
   window.recentVoteFeed = [];
         renderVoteUI();
   confettiParticles = [];
@@ -4084,12 +4113,10 @@ const BALL_SPEED_MULT = 0.0082;
 
 function updateBattle() {
   if (!window.battleStartTime) window.battleStartTime = performance.now();
-  const nowTop = performance.now();
   const alive = fighters.filter(f => !f.eliminated);
   for (const f of alive) {
-      const rSafe = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
-      const isBoostedTop = f.speedBoostUntil && nowTop < f.speedBoostUntil;
-      const baseSpeed = rSafe * BALL_SPEED_MULT * (isBoostedTop ? 1.85 : 1.0);
+                  const rSafe = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
+      const baseSpeed = rSafe * BALL_SPEED_MULT;
       const curSpeed = Math.hypot(f.vx || 0, f.vy || 0);
       if (curSpeed > 0.001) {
         f.vx = (f.vx / curSpeed) * baseSpeed;
@@ -4151,10 +4178,11 @@ function updateBattle() {
 
       if (typeof playWallBounceSound === "function") playWallBounceSound();
 
-            const touchAngle = Math.atan2(f.y - CY, f.x - CX);
-   f.strings = f.strings.filter(s => s.alive);
-   for (let k = 0; k < 4; k++) {
-     const a = touchAngle + (k - 1.5) * 0.045;
+         const touchAngle = Math.atan2(f.y - CY, f.x - CX);
+   const aliveStrings = f.strings.filter(s => s.alive);
+   const toAdd = Math.min(4, Math.max(0, 50 - aliveStrings.length));
+   for (let k = 0; k < toAdd; k++) {
+     const a = touchAngle + (k - (toAdd - 1) / 2) * 0.045;
      f.strings.push({
        angle: a,
        ax: CX + Math.cos(a) * ARENA_R,
@@ -4164,10 +4192,9 @@ function updateBattle() {
    }
     }
     
-                for (const enemy of alive) {
+        for (const enemy of alive) {
       if (enemy === f) continue;
       if (window.noDeathCountries && window.noDeathCountries.has(enemy.country.name)) continue;
-      if (enemy.speedBoostUntil && performance.now() < enemy.speedBoostUntil) continue;
       let cutAny = false;
                   for (const st of enemy.strings) {
         if (!st.alive) continue;
@@ -4257,28 +4284,18 @@ if (!enemy.eliminated && enemy.strings.every(s => !s.alive)) {
     }
   }
 
-    // Lock ALL balls to TARGET_SPEED (or 1.85x when boosted by chat vote)
+  // Lock ALL balls to 100% identical speed every single frame
   const rSafeAll = (typeof ARENA_R === "number" && ARENA_R > 0) ? ARENA_R : 180;
   const TARGET_SPEED = rSafeAll * BALL_SPEED_MULT;
-  const nowBoost = performance.now();
   for (const f of alive) {
-    const isBoosted = f.speedBoostUntil && nowBoost < f.speedBoostUntil;
-    const finalSpeed = isBoosted ? TARGET_SPEED * 1.85 : TARGET_SPEED;
     const curSpd = Math.hypot(f.vx, f.vy);
     if (curSpd > 0.001) {
-      f.vx = (f.vx / curSpd) * finalSpeed;
-      f.vy = (f.vy / curSpd) * finalSpeed;
+      f.vx = (f.vx / curSpd) * TARGET_SPEED;
+      f.vy = (f.vy / curSpd) * TARGET_SPEED;
     } else {
       const randA = Math.random() * Math.PI * 2;
-      f.vx = Math.cos(randA) * finalSpeed;
-      f.vy = Math.sin(randA) * finalSpeed;
-    }
-    if (isBoosted) {
-      f.trail = f.trail || [];
-      f.trail.push({ x: f.x, y: f.y });
-      if (f.trail.length > 10) f.trail.shift();
-    } else if (f.trail && f.trail.length > 0) {
-      f.trail.shift();
+      f.vx = Math.cos(randA) * TARGET_SPEED;
+      f.vy = Math.sin(randA) * TARGET_SPEED;
     }
   }
 
@@ -4846,92 +4863,7 @@ function drawAndStepFx() {
     ctx.restore();
   }
 }
-window.boostSparks = window.boostSparks || [];
 
-function spawnBoostPortalSparks(f) {
-  const ringR = f.r + 6;
-  // Spawn 6 glowing fiery sparks tangentially around the spinning ring every frame
-  for (let i = 0; i < 6; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const tangent = ang + Math.PI * 0.5;
-    const spd = 1.6 + Math.random() * 2.8;
-    window.boostSparks.push({
-      x: f.x + Math.cos(ang) * ringR,
-      y: f.y + Math.sin(ang) * ringR,
-      vx: Math.cos(tangent) * spd + (Math.random() - 0.5) * 0.8 + f.vx * 0.25,
-      vy: Math.sin(tangent) * spd + (Math.random() - 0.5) * 0.8 + f.vy * 0.25,
-      len: 3 + Math.random() * 5,
-      life: 1.0,
-      hue: Math.random() < 0.4 ? "#fef08a" : (Math.random() < 0.7 ? "#fb923c" : "#ea580c")
-    });
-  }
-  if (window.boostSparks.length > 350) {
-    window.boostSparks.splice(0, window.boostSparks.length - 350);
-  }
-}
-
-function drawFirePortalBoost(f, now) {
-  const ringR = f.r + 6;
-  const spin = now * 0.016; // Fast circular rotation
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  // 1. Soft fiery outer glow halo
-  const grad = ctx.createRadialGradient(f.x, f.y, f.r * 0.8, f.x, f.y, ringR + 8);
-  grad.addColorStop(0, "rgba(251, 146, 60, 0)");
-  grad.addColorStop(0.65, "rgba(249, 115, 22, 0.55)");
-  grad.addColorStop(1, "rgba(234, 88, 12, 0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(f.x, f.y, ringR + 8, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2. Spinning multi-layered fire arcs (creates the swirling spark ring look)
-  for (let layer = 0; layer < 14; layer++) {
-    const aStart = spin + layer * 0.45 + Math.sin(now * 0.01 + layer) * 0.2;
-    const aLen = 0.7 + (layer % 3) * 0.45;
-    const rOffset = ((layer % 3) - 1) * 1.4;
-
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, ringR + rOffset, aStart, aStart + aLen);
-    ctx.strokeStyle = layer % 3 === 0 ? "#fef08a" : (layer % 2 === 0 ? "#fb923c" : "#ea580c");
-    ctx.lineWidth = layer % 3 === 0 ? 1.4 : 2.2;
-    ctx.shadowColor = "#f97316";
-    ctx.shadowBlur = 10;
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function stepAndDrawBoostSparks() {
-  if (!window.boostSparks || window.boostSparks.length === 0) return;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (let i = window.boostSparks.length - 1; i >= 0; i--) {
-    const p = window.boostSparks[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= 0.94;
-    p.vy *= 0.94;
-    p.life -= 0.048;
-
-    if (p.life <= 0) {
-      window.boostSparks.splice(i, 1);
-      continue;
-    }
-
-    const ang = Math.atan2(p.vy, p.vx);
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.strokeStyle = p.hue;
-    ctx.lineWidth = 1.6 * p.life;
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x - Math.cos(ang) * p.len, p.y - Math.sin(ang) * p.len);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 function draw() {
   ctx.clearRect(0, 0, W, H);
         ctx.save();
@@ -4975,7 +4907,7 @@ ctx.restore();
   if (hasJailed) {
     const curLikes = typeof lastKnownLikes === "number" ? lastKnownLikes : 0;
     if (window.jailLikesStart === null) window.jailLikesStart = curLikes;
-        const likesEarned = Math.min(100, Math.max(0, curLikes - window.jailLikesStart));
+    const likesEarned = Math.min(20, Math.max(0, curLikes - window.jailLikesStart));
     const stackY = CY - ARENA_R * 0.66;
 
     ctx.fillStyle = "rgba(250, 204, 21, 0.82)";
@@ -4985,7 +4917,7 @@ ctx.restore();
     ctx.fillText("Double-Tap", CX, stackY -2);
 
     ctx.textBaseline = "top";
-    ctx.fillText(`Reset Jail — ${likesEarned}/100 LIKES❤️`, CX, stackY +2);
+    ctx.fillText(`Reset Jail — ${likesEarned}/20 LIKES❤️`, CX, stackY +2);
 
     ctx.textBaseline = "middle";
   } else {
@@ -4995,12 +4927,11 @@ ctx.restore();
   ctx.font = "900 22px Arial Black, sans-serif";
   ctx.fillText("@RedMoon", CX, CY);
 
-      ctx.fillStyle = "rgba(250, 204, 21, 0.85)";
-  ctx.font = "900 12px Arial Black, sans-serif";
-  ctx.fillText("COMMENT YOUR COUNTRY 🌍", CX, CY + ARENA_R * 0.24);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.55)";
+  ctx.font = "900 10px Arial Black, sans-serif";
+  ctx.fillText("$1–SUPER CHAT = 3 GRAND CHAMP TITLE🏆 ", CX, CY + ARENA_R * 0.24);
+  ctx.fillText("$3–SUPER CHAT = 10 GRAND CHAMP TITLE👑", CX, CY + ARENA_R * 0.30);
   ctx.restore();
-
-
 
 
     if (gameState === "INTRO") {
@@ -5393,20 +5324,12 @@ ctx.restore();
 
 }
 
-                          const nowDraw = performance.now();
-      for (const f of fighters) {
+              for (const f of fighters) {
         if (f.eliminated) continue;
         if (gameState === "ROUND_END") continue;
-        const isBoosted = f.speedBoostUntil && nowDraw < f.speedBoostUntil;
+        drawCircleFlag(f.country, f.x, f.y, f.r, f.country.color);
 
-        if (isBoosted) {
-          spawnBoostPortalSparks(f);
-          drawFirePortalBoost(f, nowDraw);
-        }
-
-        drawCircleFlag(f.country, f.x, f.y, f.r, isBoosted ? "#facc15" : f.country.color);
       }
-      stepAndDrawBoostSparks();
 
 
     for (const lp of linePieces) {
