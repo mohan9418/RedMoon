@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who is Real G.O.A.T?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial Black', Impact, sans-serif;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      padding: 14px 10px 6px;
+      background: #000;
+      z-index: 5;
+    }
+
+    .title {
+      font-size: 25px;
+      color: #f9b81e;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #f5d130;
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      flex: 1;
+      display: block;
+    }
+
+    .bottom-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 10px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 35%);
+      z-index: 10;
+    }
+
+    .table-wrap {
+      background: rgba(12, 20, 10, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      max-height: 105px;
+      overflow-y: auto;
+      margin-bottom: 145px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 5px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    th {
+      background: #111;
+      color: #f9b81e;
+      position: sticky;
+      top: 0;
+    }
+
+    .tag-r { color: #ff5252; font-weight: bold; }
+    .tag-m { color: #448aff; font-weight: bold; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-r { background: #d9261c; }
+    .btn-m { background: #2980b9; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">Who is Real G.O.A.T?</div>
+      <div class="subtitle">1000 Goals = Winner👑</div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="bottom-panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Voted For</th>
+            </tr>
+          </thead>
+          <tbody id="voter-list"></tbody>
+        </table>
+      </div>
+
+      <div class="controls">
+        <button class="btn-r" onclick="handleVote('Karthik_CR7', 'ronaldo')">Test Ronaldo</button>
+        <button class="btn-m" onclick="handleVote('Vijay_LM10', 'messi')">Test Messi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let scoreR = 0;
+    let scoreM = 0;
+
+    // Optional: Put ronaldo.png & messi.png in Spck folder for real cutout photos
+    const imgR = new Image();
+    imgR.src = "ronaldo.png";
+    const imgM = new Image();
+    imgM.src = "messi.png";
+    
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const buffers = { bgm: null, ronaldo: null, messi: null };
+    let bgmStarted = false;
+
+    function loadSound(key, file) {
+      fetch(encodeURI(file))
+        .then(r => r.arrayBuffer())
+        .then(b => audioCtx.decodeAudioData(b))
+        .then(decoded => {
+          buffers[key] = decoded;
+          if (key === "bgm") startBgm();
+        })
+        .catch(() => {});
+    }
+
+    loadSound("bgm", "bgm.mp3");
+    loadSound("ronaldo", "siuuu.mp3");
+    loadSound("messi", "messi.mp3");
+
+    function startBgm() {
+      if (bgmStarted || !buffers.bgm) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = buffers.bgm;
+      src.loop = true;
+      gain.gain.value = 0.4; // Background music volume (0.1 to 1.0)
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(0);
+      bgmStarted = true;
+    }
+
+    ["touchstart", "pointerdown", "click"].forEach(e =>
+      window.addEventListener(e, () => {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        startBgm();
+      }, { passive: true })
+    );
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && audioCtx.state === "running") audioCtx.suspend();
+      else if (!document.hidden && audioCtx.state === "suspended") audioCtx.resume();
+    });
+
+    function playGoalCelebration(isRonaldo) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const buf = isRonaldo ? buffers.ronaldo : buffers.messi;
+      if (!buf) return;
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = buf;
+      gain.gain.value = 1.0; // Goal celebration volume (100%)
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(0);
+    }
+
+    let anim = {
+      active: false,
+      side: null,
+      phase: "idle",
+      t: 0,
+      netShakeR: 0,
+      netShakeM: 0
+    };
+
+        function resize() {
+      const dpr = window.devicePixelRatio || 2;
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+       // 1. Termux WebSocket Connection (Port 8765)
+    function connectTermux() {
+      let ws;
+      try {
+        ws = new WebSocket("ws://127.0.0.1:8765");
+      } catch (e) {
+        setTimeout(connectTermux, 2000);
+        return;
+      }
+
+      ws.onmessage = (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          const user = d.user || d.author || d.name || d.username || "Viewer";
+          const msg = d.message || d.text || d.comment || "";
+          if (msg) handleVote(user, msg);
+        } catch (e) {
+          handleVote("Viewer", String(ev.data || ""));
+        }
+      };
+
+      ws.onclose = () => {
+        setTimeout(connectTermux, 2000);
+      };
+    }
+    connectTermux();
+
+    // 2. Custom Ronaldo & Messi Keyword Matcher
+    function handleVote(username, message) {
+      const raw = String(message || "").toLowerCase().trim();
+      if (!raw) return;
+
+      const handle = String(username || "Viewer").startsWith("@")
+        ? String(username).slice(0, 18)
+        : "@" + String(username || "Viewer").slice(0, 17);
+
+      const words = raw.replace(/[^a-z0-9.']/g, " ").split(/\s+/);
+
+      const ronaldoPhrases = [
+        "ronaldo", "cristiano", "cristiano ronaldo", "portugal",
+        "cr7", "no.7", "king", "siu", "siuu", "siuuu", "siuuuu", "siuuuuu", "siuuuuuu"
+      ];
+
+      const messiPhrases = [
+        "messi", "lionel andrés messi", "lionel andres messi", "lionel",
+        "andre's messi", "andres messi", "andre's", "andres",
+        "goat", "g.o.a.t", "no.10"
+      ];
+
+      const isRonaldo =
+        ronaldoPhrases.some(k => raw.includes(k)) ||
+        words.includes("7") ||
+        words.includes("no.7");
+
+      const isMessi =
+        messiPhrases.some(k => raw.includes(k)) ||
+        words.includes("10") ||
+        words.includes("no.10");
+
+            if (isRonaldo) {
+        scoreR++;
+        addVoter(handle, "Ronaldo", "tag-r");
+        startKick("ronaldo");
+        if (window.AndroidTTS) window.AndroidTTS.speak(username + " voted Ronaldo");
+      } else if (isMessi) {
+        scoreM++;
+        addVoter(handle, "Messi", "tag-m");
+        startKick("messi");
+        if (window.AndroidTTS) window.AndroidTTS.speak(username + " voted Messi");
+      }
+
+    }
+
+    function addVoter(user, choice, cls) {
+      const tbody = document.getElementById("voter-list");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${user}</td><td class="${cls}">${choice} ⚽</td>`;
+      tbody.prepend(tr);
+      if (tbody.children.length > 20) tbody.removeChild(tbody.lastChild);
+    }
+
+    function startKick(side) {
+      if (anim.active) return;
+      anim.active = true;
+      anim.side = side;
+      anim.phase = "run";
+      anim.t = 0;
+    }
+
+    // 1. Realistic 3D Perspective Goalpost with Net
+    function drawGoal(x, y, w, h, score, label, labelColor, shake) {
+      ctx.fillStyle = labelColor;
+      ctx.font = "900 24px 'Arial Black', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x + w / 2, y - 10);
+
+      ctx.save();
+      ctx.translate(shake, shake * 0.4);
+
+      const insetX = 18;
+      const insetTop = 14;
+      const insetBot = 16;
+
+      const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
+      bgGrad.addColorStop(0, "#102854");
+      bgGrad.addColorStop(0.75, "#1f498a");
+      bgGrad.addColorStop(0.76, "#2c5e1a");
+      bgGrad.addColorStop(1, "#1b3d0f");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(x, y, w, h);
+
+      const bx = x + insetX;
+      const by = y + insetTop;
+      const bw = w - insetX * 2;
+      const bh = h - insetTop - insetBot;
+
+      ctx.fillStyle = "rgba(18, 45, 92, 0.7)";
+      ctx.fillRect(bx, by, bw, bh);
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 6; i++) {
+        const t = i / 6;
+        ctx.beginPath();
+        ctx.moveTo(x + insetX * t, y + insetTop * t);
+        ctx.lineTo(x + insetX * t, y + h - insetBot * t);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y + h * t);
+        ctx.lineTo(bx, by + bh * t);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w - insetX * t, y + insetTop * t);
+        ctx.lineTo(x + w - insetX * t, y + h - insetBot * t);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + w, y + h * t);
+        ctx.lineTo(bx + bw, by + bh * t);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      for (let gx = bx; gx <= bx + bw; gx += 8) {
+        ctx.beginPath(); ctx.moveTo(gx, by); ctx.lineTo(gx, by + bh); ctx.stroke();
+      }
+      for (let gy = by; gy <= by + bh; gy += 8) {
+        ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx + bw, gy); ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(220, 235, 255, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.beginPath();
+      ctx.moveTo(x, y); ctx.lineTo(bx, by);
+      ctx.moveTo(x + w, y); ctx.lineTo(bx + bw, by);
+      ctx.moveTo(x, y + h); ctx.lineTo(bx, by + bh);
+      ctx.moveTo(x + w, y + h); ctx.lineTo(bx + bw, by + bh);
+      ctx.stroke();
+
+      const postW = 6;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+      ctx.lineWidth = postW + 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + h); ctx.lineTo(x + 2, y + 2);
+      ctx.lineTo(x + w - 2, y + 2); ctx.lineTo(x + w - 2, y + h);
+      ctx.stroke();
+
+      const pipeGrad = ctx.createLinearGradient(x, y, x, y + h);
+      pipeGrad.addColorStop(0, "#ffffff");
+      pipeGrad.addColorStop(0.5, "#e6e6e6");
+      pipeGrad.addColorStop(1, "#bdbdbd");
+      ctx.strokeStyle = pipeGrad;
+      ctx.lineWidth = postW;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, y + h); ctx.lineTo(x, y);
+      ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+      ctx.stroke();
+
+      ctx.fillStyle = "#aeea00";
+      ctx.font = "900 54px 'Arial Black', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.strokeStyle = "#122b0c";
+      ctx.lineWidth = 5;
+      ctx.strokeText(score, x + w / 2, y + h / 2 + 4);
+      ctx.fillText(score, x + w / 2, y + h / 2 + 4);
+
+      ctx.restore();
+    }
+        function drawPlayer(x, y, isRonaldo, kickAngle) {
+      const PLAYER_SCALE = 1.6; // <-- CHANGE THIS NUMBER FOR CHARACTER SIZE (1.0 = default, 1.4 = 40% bigger)
+      const img = isRonaldo ? imgR : imgM;
+      if (img.complete && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // 1. Soft Ground Shadow under Cutout
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 34 * PLAYER_SCALE, 9 * PLAYER_SCALE, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+
+
+
+        // 2. Default Idle Breathing & Subtle Bounce
+        const time = Date.now() * 0.004;
+        const idleBreath = Math.sin(time + (isRonaldo ? 0 : 2)) * 2.5;
+        let jumpY = 0;
+        let leanAngle = kickAngle * 0.22;
+        let scaleX = 1;
+        let scaleY = 1 + Math.sin(time) * 0.015;
+
+        // 3. Goal Celebration Jump vs Opponent Shock Reaction
+        if (anim.active && anim.phase === "net") {
+          const isScorer = (anim.side === "ronaldo" && isRonaldo) || (anim.side === "messi" && !isRonaldo);
+          if (isScorer) {
+            jumpY = -Math.abs(Math.sin(anim.t * Math.PI * 2)) * 28;
+            scaleX = 1.06;
+            scaleY = 1.06;
+          } else {
+            ctx.translate(Math.sin(anim.t * Math.PI * 8) * 4, 0);
+          }
+        }
+
+        ctx.translate(0, jumpY + idleBreath);
+        ctx.rotate(leanAngle);
+        ctx.scale(scaleX, scaleY);
+
+                // Draw Transparent Cutout PNG
+        const pw = 96 * PLAYER_SCALE;
+        const ph = 165 * PLAYER_SCALE;
+        ctx.drawImage(img, -pw / 2, -ph, pw, ph);
+        ctx.restore();
+
+        // 4. Floating Expression / Reaction Badge above Head
+        if (anim.active && (anim.phase === "fly" || anim.phase === "net")) {
+          const isScorer = (anim.side === "ronaldo" && isRonaldo) || (anim.side === "messi" && !isRonaldo);
+          ctx.save();
+          ctx.font = "900 16px 'Arial Black', sans-serif";
+          ctx.textAlign = "center";
+          const floatY = y - (175 * PLAYER_SCALE) - (anim.t * 15);
+
+
+          if (isScorer) {
+            ctx.fillStyle = "#ffd700";
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = 4;
+            const text = isRonaldo ? "SIUUU! 🔥" : "GOLAZO! 👑";
+            ctx.strokeText(text, x, floatY);
+            ctx.fillText(text, x, floatY);
+          } else if (anim.phase === "net") {
+            ctx.font = "22px Arial";
+            ctx.fillText("😱", x, floatY);
+          }
+          ctx.restore();
+        }
+        return;
+      }
+
+      // Backup Drawn Character (Runs if PNGs are missing)
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(kickAngle * 0.08);
+
+      const shadowGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.55)");
+      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 32, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      function drawLimb(lx, ly, w, h, color1, color2) {
+        const g = ctx.createLinearGradient(lx, ly, lx + w, ly);
+        g.addColorStop(0, color1);
+        g.addColorStop(1, color2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, w, h, w / 2);
+        ctx.fill();
+      }
+
+      // Standing Leg
+      drawLimb(-15, -62, 13, 28, isRonaldo ? "#1b5e20" : "#ffffff", isRonaldo ? "#0d3310" : "#cccccc");
+      drawLimb(-14, -36, 11, 32, isRonaldo ? "#d9261c" : "#ffffff", isRonaldo ? "#8e1610" : "#bbbbbb");
+      ctx.fillStyle = isRonaldo ? "#c6ff00" : "#29b6f6";
+      ctx.beginPath();
+      ctx.roundRect(-16, -6, 16, 7, 3);
+      ctx.fill();
+
+      // Kicking Leg
+      ctx.save();
+      ctx.translate(7, -60);
+      ctx.rotate(kickAngle);
+      drawLimb(-6, 0, 13, 28, isRonaldo ? "#1b5e20" : "#ffffff", isRonaldo ? "#0d3310" : "#cccccc");
+      drawLimb(-5, 25, 11, 32, isRonaldo ? "#d9261c" : "#ffffff", isRonaldo ? "#8e1610" : "#bbbbbb");
+      ctx.fillStyle = isRonaldo ? "#c6ff00" : "#29b6f6";
+      ctx.beginPath();
+      ctx.roundRect(-5, 54, 17, 7, 3);
+      ctx.fill();
+      ctx.restore();
+
+      // Back Arm
+      ctx.save();
+      ctx.translate(isRonaldo ? -18 : 18, -110);
+      ctx.rotate(-kickAngle * 0.4);
+      drawLimb(-5, 0, 10, 44, "#e0a370", "#b57a4a");
+      drawLimb(-6, -2, 12, 18, isRonaldo ? "#d9261c" : "#75b8e8", isRonaldo ? "#991710" : "#4a90c2");
+      ctx.restore();
+
+      // Jersey Torso
+      const torsoGrad = ctx.createLinearGradient(-20, -115, 20, -115);
+      if (isRonaldo) {
+        torsoGrad.addColorStop(0, "#e53935");
+        torsoGrad.addColorStop(0.5, "#c62828");
+        torsoGrad.addColorStop(1, "#8e0000");
+      } else {
+        torsoGrad.addColorStop(0, "#81d4fa");
+        torsoGrad.addColorStop(0.5, "#4fc3f7");
+        torsoGrad.addColorStop(1, "#0288d1");
+      }
+      ctx.fillStyle = torsoGrad;
+      ctx.beginPath();
+      ctx.roundRect(-19, -116, 38, 58, 10);
+      ctx.fill();
+
+      if (!isRonaldo) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.fillRect(-10, -115, 6, 56);
+        ctx.fillRect(4, -115, 6, 56);
+      } else {
+        ctx.fillStyle = "#1b5e20";
+        ctx.fillRect(-19, -63, 38, 5);
+      }
+
+      ctx.fillStyle = isRonaldo ? "#ffd54f" : "#111111";
+      ctx.font = "900 18px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isRonaldo ? "7" : "10", 0, -82);
+
+      // Front Arm
+      ctx.save();
+      ctx.translate(isRonaldo ? 18 : -18, -110);
+      ctx.rotate(kickAngle * 0.5);
+      drawLimb(-5, 0, 10, 44, "#e0a370", "#b57a4a");
+      drawLimb(-6, -2, 12, 18, isRonaldo ? "#d9261c" : "#75b8e8", isRonaldo ? "#991710" : "#4a90c2");
+      ctx.restore();
+
+      // Neck & Head
+      ctx.fillStyle = "#c98b5b";
+      ctx.fillRect(-5, -124, 10, 10);
+
+      const headGrad = ctx.createRadialGradient(-4, -138, 3, 0, -135, 16);
+      headGrad.addColorStop(0, "#f0b88d");
+      headGrad.addColorStop(1, "#b87a4b");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(0, -136, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1c120a";
+      if (isRonaldo) {
+        ctx.beginPath();
+        ctx.arc(0, -140, 15, Math.PI, 0);
+        ctx.lineTo(14, -135);
+        ctx.lineTo(8, -145);
+        ctx.lineTo(0, -148);
+        ctx.lineTo(-8, -145);
+        ctx.lineTo(-14, -135);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, -139, 15.5, Math.PI * 0.95, Math.PI * 0.05);
+        ctx.fill();
+        ctx.fillStyle = "rgba(45, 28, 16, 0.85)";
+        ctx.beginPath();
+        ctx.arc(0, -132, 13, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#111";
+      ctx.beginPath();
+      ctx.arc(-5, -136, 1.8, 0, Math.PI * 2);
+      ctx.arc(5, -136, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 3. High-Detail 3D Soccer Ball
+    function drawBall(x, y, radius, spin) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const shadowGrad = ctx.createRadialGradient(0, radius + 3, 2, 0, radius + 3, radius * 1.15);
+      shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.65)");
+      shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, radius + 3, radius * 1.1, radius * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const baseGrad = ctx.createRadialGradient(-radius * 0.35, -radius * 0.35, radius * 0.1, 0, 0, radius);
+      baseGrad.addColorStop(0, "#ffffff");
+      baseGrad.addColorStop(0.65, "#e8e8e8");
+      baseGrad.addColorStop(1, "#8c8c8c");
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+      ctx.save();
+      ctx.rotate(spin);
+
+      function drawPoly(cx, cy, r, sides, rot, fill) {
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const ang = rot + (i * 2 * Math.PI) / sides;
+          const px = cx + Math.cos(ang) * r;
+          const py = cy + Math.sin(ang) * r;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = "#1a1a1a";
+          ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      const pRad = radius * 0.38;
+      drawPoly(0, 0, pRad, 5, -Math.PI / 2, true);
+
+      for (let i = 0; i < 5; i++) {
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        const vx = Math.cos(angle) * pRad;
+        const vy = Math.sin(angle) * pRad;
+        const ox = Math.cos(angle) * (radius * 0.92);
+        const oy = Math.sin(angle) * (radius * 0.92);
+
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(ox, oy);
+        ctx.strokeStyle = "rgba(40, 40, 40, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        drawPoly(ox, oy, pRad * 0.9, 5, angle + Math.PI, true);
+      }
+
+      ctx.restore();
+
+      const shadeGrad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.2, 0, 0, radius);
+      shadeGrad.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+      shadeGrad.addColorStop(0.55, "rgba(255, 255, 255, 0)");
+      shadeGrad.addColorStop(1, "rgba(0, 0, 0, 0.45)");
+      ctx.fillStyle = shadeGrad;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 4. Main Animation Loop
+    function loop() {
+          const W = canvas.offsetWidth;
+      const H = canvas.offsetHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      const topBlackH = 145;
+      const pitchY = topBlackH;
+
+      const grassGrad = ctx.createLinearGradient(0, pitchY, 0, H);
+      grassGrad.addColorStop(0, "#274714");
+      grassGrad.addColorStop(0.5, "#365f1d");
+      grassGrad.addColorStop(1, "#223f11");
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, pitchY, W, H - pitchY);
+
+      
+
+      const goalW = (W - 36) / 2;
+      const goalH = 108;
+      const goalY = 36;
+      const leftGoalX = 12;
+      const rightGoalX = W / 2 + 6;
+
+      drawGoal(leftGoalX, goalY, goalW, goalH, scoreR, "Ronaldo", "#d9261c", anim.netShakeR);
+      drawGoal(rightGoalX, goalY, goalW, goalH, scoreM, "Messi", "#3498db", anim.netShakeM);
+
+      let rx = W * 0.22, ry = pitchY + 235, rKick = 0;
+      let mx = W * 0.78, my = pitchY + 235, mKick = 0;
+      let bx = W * 0.50, by = pitchY + 225, bRadius = 21, bSpin = 0;
+
+      if (anim.active) {
+        const isR = anim.side === "ronaldo";
+        const targetX = isR ? leftGoalX + goalW / 2 : rightGoalX + goalW / 2;
+        const targetY = goalY + goalH * 0.55;
+
+        if (anim.phase === "run") {
+          anim.t += 0.09;
+          if (isR) {
+            rx = rx + (bx - 28 - rx) * anim.t;
+            rKick = -0.75 * anim.t;
+          } else {
+            mx = mx + (bx + 28 - mx) * anim.t;
+            mKick = 0.75 * anim.t;
+          }
+          if (anim.t >= 1) { anim.phase = "kick"; anim.t = 0; }
+        }
+        else if (anim.phase === "kick") {
+          anim.t += 0.18;
+          if (isR) {
+            rx = bx - 28;
+            rKick = -0.75 + 1.65 * anim.t;
+          } else {
+            mx = bx + 28;
+            mKick = 0.75 - 1.65 * anim.t;
+          }
+          if (anim.t >= 1) { anim.phase = "fly"; anim.t = 0; }
+        }
+        else if (anim.phase === "fly") {
+          anim.t += 0.075;
+          const ease = anim.t;
+          const curveX = Math.sin(ease * Math.PI) * (isR ? -35 : 35);
+          bx = (W * 0.5) + (targetX - W * 0.5) * ease + curveX;
+          by = (pitchY + 225) + (targetY - (pitchY + 225)) * ease;
+          bRadius = 21 - 9 * ease;
+          bSpin = ease * 14;
+
+                 if (anim.t >= 1) {
+            anim.phase = "net";
+            anim.t = 0;
+            playGoalCelebration(isR);
+          }
+        }
+        else if (anim.phase === "net") {
+
+          anim.t += 0.1;
+          bx = targetX;
+          by = targetY;
+          bRadius = 12;
+          const shakeVal = Math.sin(anim.t * Math.PI * 4) * 6;
+          if (isR) anim.netShakeR = shakeVal;
+          else anim.netShakeM = shakeVal;
+
+          if (anim.t >= 1) {
+            anim.netShakeR = 0;
+            anim.netShakeM = 0;
+            anim.active = false;
+            anim.phase = "idle";
+          }
+        }
+      }
+
+      drawPlayer(rx, ry, true, rKick);
+      drawPlayer(mx, my, false, mKick);
+      drawBall(bx, by, bRadius, bSpin);
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
