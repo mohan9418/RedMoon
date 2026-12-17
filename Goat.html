@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Who is Real G.O.A.T?</title>
   <style>
     * {
@@ -21,10 +21,20 @@
       overflow: hidden;
     }
 
-    .app {
+       html,
+    body {
       width: 100%;
-      max-width: 450px;
-      height: 100vh;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #000;
+      overflow: hidden;
+    }
+    
+    .app {
+      width: 100vw;
+      max-width: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       background: #000;
@@ -63,18 +73,35 @@
       bottom: 0;
       left: 0;
       right: 0;
-      padding: 8px 10px;
-      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 35%);
+      padding: 6px 10px 8px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.94) 22%);
       z-index: 10;
     }
 
-    .table-wrap {
-      background: rgba(12, 20, 10, 0.88);
-      border: 2px solid rgba(255, 255, 255, 0.3);
+    .sc-banner {
+      background: linear-gradient(90deg, #7c2d12, #b45309, #f59e0b, #b45309, #7c2d12);
+      border: 1.5px solid #fde047;
       border-radius: 8px;
-      max-height: 105px;
+      padding: 5px 10px;
+      margin-bottom: 18px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .table-wrap {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(9, 13, 22, 0.96));
+      border: 1.5px solid rgba(249, 184, 30, 0.55);
+      border-radius: 10px;
+      height: 186px;
       overflow-y: auto;
-      margin-bottom: 145px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 0 12px rgba(249, 184, 30, 0.12);
+      margin-bottom: 6px;
     }
 
     table {
@@ -84,21 +111,104 @@
       font-size: 12px;
     }
 
-    th, td {
-      padding: 5px 10px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
     th {
-      background: #111;
-      color: #f9b81e;
+      background: linear-gradient(90deg, #1e293b, #0f172a);
+      color: #facc15;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 6px 12px;
+      text-align: left;
       position: sticky;
       top: 0;
+      z-index: 2;
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.4);
     }
 
-    .tag-r { color: #ff5252; font-weight: bold; }
-    .tag-m { color: #448aff; font-weight: bold; }
+    td {
+      padding: 5px 12px;
+      height: 26px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
+    tbody tr:first-child { background: rgba(250, 204, 21, 0.12); }
+
+    .badge-r {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-m {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #glitterCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    #hof-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      background: radial-gradient(circle at center, rgba(30, 27, 15, 0.92), rgba(0, 0, 0, 0.96));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #hof-overlay.show { display: flex; }
+
+    .hof-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2.5px solid #facc15;
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.55);
+    }
+
+    .hof-crown { font-size: 40px; line-height: 1; margin-bottom: 4px; }
+    .hof-heading { font-size: 16px; color: #fde047; letter-spacing: 1px; }
+    .hof-winner { font-size: 32px; margin: 6px 0; }
+    .hof-sub { font-family: Arial, sans-serif; font-size: 13px; color: #e2e8f0; font-weight: 700; margin-bottom: 12px; }
+    .hof-board {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-family: Arial, sans-serif;
+    }
+    .hof-board-title { font-size: 11px; color: #facc15; font-weight: 900; margin-bottom: 6px; }
+    .hof-stat-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; padding: 3px 6px; }
+    .hof-next { font-family: Arial, sans-serif; font-size: 12px; color: #94a3b8; font-weight: 700; }
+
 
     .controls {
       display: flex;
@@ -128,9 +238,43 @@
       <div class="subtitle">1000 Goals = Winner👑</div>
     </div>
 
-    <canvas id="gameCanvas"></canvas>
+       <canvas id="gameCanvas"></canvas>
+    <canvas id="glitterCanvas"></canvas>
+
+    <div id="hof-overlay">
+      <div class="hof-card">
+        <div class="hof-crown">🏆👑🏆</div>
+        <div class="hof-heading">CONGRATULATIONS!</div>
+        <div class="hof-winner" id="hof-winner-name">RONALDO WINS!</div>
+        <div class="hof-sub" id="hof-final-scorer">1000th Goal by @Viewer</div>
+
+        <div class="hof-board">
+          <div class="hof-board-title">⭐ HALL OF FAME — ALL-TIME WINS ⭐</div>
+          <div class="hof-stat-row" style="color:#fca5a5;">
+            <span>🇵🇹 Cristiano Ronaldo</span>
+            <span id="hof-wins-r">0 Wins</span>
+          </div>
+          <div class="hof-stat-row" style="color:#93c5fd;">
+            <span>🇦🇷 Lionel Messi</span>
+            <span id="hof-wins-m">0 Wins</span>
+          </div>
+        </div>
+
+        <div class="hof-next" id="hof-countdown">NEW MATCH STARTS IN 8s...</div>
+      </div>
+    </div>
 
     <div class="bottom-panel">
+                  <div class="sc-banner" style="display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.35;">
+        <span style="color:#fef08a;white-space:nowrap;">Super chat=</span>
+        <div style="text-align:left;">
+          $1=50 Goals⚽—$2=200 Goals⚽<br>
+          $5=500 Goals⚽ —$10=1000 Goals⚽👑
+        </div>
+      </div>
+
+
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -148,14 +292,15 @@
         <button class="btn-m" onclick="handleVote('Vijay_LM10', 'messi')">Test Messi</button>
       </div>
     </div>
+
   </div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    let scoreR = 0;
-    let scoreM = 0;
+    let scoreR = 233;
+    let scoreM = 215;
 
     // Optional: Put ronaldo.png & messi.png in Spck folder for real cutout photos
     const imgR = new Image();
@@ -166,7 +311,17 @@
 
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const buffers = { bgm: null, ronaldo: null, messi: null };
-    let bgmStarted = false;
+            let bgmStarted = false;
+    let bgmSource = null;
+
+    function stopBgm() {
+      if (bgmSource) {
+        try { bgmSource.stop(0); } catch (e) {}
+        bgmSource = null;
+      }
+      bgmStarted = false;
+    }
+
 
     function loadSound(key, file) {
       fetch(encodeURI(file))
@@ -183,19 +338,20 @@
     loadSound("ronaldo", "siuuu.mp3");
     loadSound("messi", "messi.mp3");
 
-    function startBgm() {
-      if (bgmStarted || !buffers.bgm) return;
+        function startBgm() {
+      if (roundLocked || bgmStarted || !buffers.bgm) return;
       if (audioCtx.state === "suspended") audioCtx.resume();
-      const src = audioCtx.createBufferSource();
+      bgmSource = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
-      src.buffer = buffers.bgm;
-      src.loop = true;
-      gain.gain.value = 0.4; // Background music volume (0.1 to 1.0)
-      src.connect(gain);
+      bgmSource.buffer = buffers.bgm;
+      bgmSource.loop = true;
+      gain.gain.value = 0.4;
+      bgmSource.connect(gain);
       gain.connect(audioCtx.destination);
-      src.start(0);
+      bgmSource.start(0);
       bgmStarted = true;
     }
+
 
     ["touchstart", "pointerdown", "click"].forEach(e =>
       window.addEventListener(e, () => {
@@ -204,10 +360,30 @@
       }, { passive: true })
     );
 
+        function pauseAllAudio() {
+      if (audioCtx && audioCtx.state === "running") {
+        audioCtx.suspend().catch(() => {});
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function resumeAllAudio() {
+      if (!document.hidden && audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && audioCtx.state === "running") audioCtx.suspend();
-      else if (!document.hidden && audioCtx.state === "suspended") audioCtx.resume();
+      if (document.hidden) pauseAllAudio();
+      else resumeAllAudio();
     });
+    window.addEventListener("blur", pauseAllAudio);
+    window.addEventListener("pagehide", pauseAllAudio);
+    window.addEventListener("focus", resumeAllAudio);
+    window.addEventListener("pageshow", resumeAllAudio);
+
 
     function playGoalCelebration(isRonaldo) {
       if (audioCtx.state === "suspended") audioCtx.resume();
@@ -221,15 +397,89 @@
       gain.connect(audioCtx.destination);
       src.start(0);
     }
+    const BALL_FLY_SPEED = 0.020; // <-- CHANGE BALL SPEED HERE (0.03 = very slow, 0.045 = slow, 0.1 = fast)
 
-    let anim = {
+    let ballParticles = new Array();
+
+    function spawnBallFire(x, y, isRonaldo) {
+      const palette = isRonaldo
+        ? new Array("#ff1744", "#ff5252", "#ff9100", "#ffd740")   // Ronaldo Red & Gold Fire
+        : new Array("#38bdf8", "#7dd3fc", "#0284c7", "#ffffff");  // Messi Argentina Sky-Blue & White Fire
+
+      for (let i = 0; i < 6; i++) {
+        ballParticles.push({
+          x: x + (Math.random() - 0.5) * 12,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: (Math.random() - 0.5) * 1.8 + 0.6,
+          size: 5 + Math.random() * 8,
+          alpha: 1,
+          decay: 0.035 + Math.random() * 0.02,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          isCracker: false
+        });
+      }
+    }
+
+    function spawnGoalCrackers(x, y, isRonaldo) {
+      const palette = isRonaldo
+        ? new Array("#ff1744", "#ff5252", "#ff8a80", "#ffd54f")   // Ronaldo Red Crackers
+        : new Array("#38bdf8", "#7dd3fc", "#e0f2fe", "#0ea5e9");  // Messi Argentina Blue Crackers
+
+      for (let i = 0; i < 45; i++) {
+        const angle = (Math.PI * 2 * i) / 45 + (Math.random() - 0.5) * 0.2;
+        const speed = 2.0 + Math.random() * 5.5;
+        ballParticles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3.5 + Math.random() * 4.5,
+          alpha: 1,
+          decay: 0.022 + Math.random() * 0.015,
+          color: palette[i % palette.length],
+          isCracker: true
+        });
+      }
+    }
+
+    function updateAndDrawBallEffects() {
+      for (let i = ballParticles.length - 1; i >= 0; i--) {
+        const p = ballParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.isCracker) p.vy += 0.14; // Gravity on firework sparks
+        p.alpha -= p.decay;
+        p.size *= 0.96;
+
+        if (p.alpha <= 0.02 || p.size <= 0.4) {
+          ballParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = p.isCracker ? 10 : 14;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+        let anim = {
       active: false,
       side: null,
       phase: "idle",
       t: 0,
       netShakeR: 0,
-      netShakeM: 0
+      netShakeM: 0,
+      flashR: 0,
+      flashM: 0
     };
+
 
         function resize() {
       const dpr = window.devicePixelRatio || 2;
@@ -253,16 +503,28 @@
         return;
       }
 
-      ws.onmessage = (ev) => {
+            ws.onmessage = (ev) => {
         try {
-          const d = JSON.parse(ev.data);
+                    const d = JSON.parse(ev.data);
           const user = d.user || d.author || d.name || d.username || "Viewer";
           const msg = d.message || d.text || d.comment || "";
-          if (msg) handleVote(user, msg);
+          const isSC = Boolean(d.isSuperchat || d.isSuperChat || d.superchat || d.type === "superchat" || Number(d.amount || d.usd || 0) > 0);
+          const usd = parseFloat(d.usd || d.amount || 0);
+
+          let bonusGoals = 1;
+          if (isSC) {
+            if (usd >= 10) bonusGoals = 1000;
+            else if (usd >= 5) bonusGoals = 500;
+            else if (usd >= 2) bonusGoals = 200;
+            else bonusGoals = 50; // $1 or default SuperChat = 50 goals
+          }
+
+          if (msg || isSC) handleVote(user, msg || "ronaldo", bonusGoals, isSC);
         } catch (e) {
-          handleVote("Viewer", String(ev.data || ""));
+          handleVote("Viewer", String(ev.data || ""), 1, false);
         }
       };
+
 
       ws.onclose = () => {
         setTimeout(connectTermux, 2000);
@@ -271,7 +533,7 @@
     connectTermux();
 
     // 2. Custom Ronaldo & Messi Keyword Matcher
-    function handleVote(username, message) {
+    function handleVote(username, message, points = 1, isSC = false) {
       const raw = String(message || "").toLowerCase().trim();
       if (!raw) return;
 
@@ -301,27 +563,198 @@
         messiPhrases.some(k => raw.includes(k)) ||
         words.includes("10") ||
         words.includes("no.10");
-
-            if (isRonaldo) {
-        scoreR++;
-        addVoter(handle, "Ronaldo", "tag-r");
+      if (roundLocked) return;
+      
+                if (isRonaldo) {
+        scoreR += points;
+        anim.flashR = 1.0;
+        addVoter(handle, isSC ? `Ronaldo 💥 +${points}` : "Ronaldo", "badge-r");
         startKick("ronaldo");
-        if (window.AndroidTTS) window.AndroidTTS.speak(username + " voted Ronaldo");
+        if (scoreR >= 1000) triggerHallOfFame("ronaldo", handle);
       } else if (isMessi) {
-        scoreM++;
-        addVoter(handle, "Messi", "tag-m");
+        scoreM += points;
+        anim.flashM = 1.0;
+        addVoter(handle, isSC ? `Messi 💥 +${points}` : "Messi", "badge-m");
         startKick("messi");
-        if (window.AndroidTTS) window.AndroidTTS.speak(username + " voted Messi");
+        if (scoreM >= 1000) triggerHallOfFame("messi", handle);
+      }
+      }
+      
+      function addVoter(user, choice, badgeCls) {
+        const tbody = document.getElementById("voter-list");
+        const tr = document.createElement("tr");
+        const safeUser = user.replace(/[<>&]/g, "");
+        tr.innerHTML = `<td>${safeUser}</td><td><span class="${badgeCls}">${choice} ⚽</span></td>`;
+        tbody.prepend(tr);
+        if (tbody.children.length > 30) tbody.removeChild(tbody.lastChild);
+      }
+      
+      // --- 1000 GOAL HALL OF FAME + GLITTERS + VOICE WINNER + AUTO LOOP ---
+            let roundLocked = false;
+      let winsR = parseInt(localStorage.getItem("goat_perm_wins_r") || "0", 10);
+      let winsM = parseInt(localStorage.getItem("goat_perm_wins_m") || "0", 10);
+      const gCanvas = document.getElementById("glitterCanvas");
+      const gCtx = gCanvas.getContext("2d");
+      let glitters = new Array();
+      let glitterActive = false;
+      
+      function playChampionFanfare() {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const chord = new Array(261.63, 329.63, 392.00, 523.25, 659.25, 783.99);
+        chord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          const t0 = audioCtx.currentTime + i * 0.09;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.14, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.95);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 1.0);
+        });
+      }
+      
+      function launchGlitters() {
+        const dpr = window.devicePixelRatio || 2;
+        gCanvas.width = canvas.offsetWidth * dpr;
+        gCanvas.height = canvas.offsetHeight * dpr;
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        
+        glitters = new Array();
+        const colors = new Array("#facc15", "#fde047", "#ffffff", "#ef4444", "#3b82f6", "#f59e0b");
+        for (let i = 0; i < 140; i++) {
+          glitters.push({
+            x: Math.random() * canvas.offsetWidth,
+            y: Math.random() * -canvas.offsetHeight,
+            size: 4 + Math.random() * 6,
+            vy: 2.2 + Math.random() * 3.8,
+            vx: (Math.random() - 0.5) * 2.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            color: colors[i % colors.length]
+          });
+        }
+        glitterActive = true;
+      }
+      
+      function updateGlitters() {
+        const W = canvas.offsetWidth;
+        const H = canvas.offsetHeight;
+        gCtx.clearRect(0, 0, W, H);
+        if (!glitterActive) return;
+        
+        glitters.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > H) { p.y = -10;
+            p.x = Math.random() * W; }
+          gCtx.save();
+          gCtx.translate(p.x, p.y);
+          gCtx.rotate(p.rot);
+          gCtx.fillStyle = p.color;
+          gCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          gCtx.restore();
+        });
+      }
+      
+        // Pick the most natural English voice available (Google Natural / UK / US)
+    let preferredVoice = null;
+    
+    function loadNaturalVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      preferredVoice =
+        voices.find(v => /Google UK English Female|Google US English|Natural|Neural/i.test(v.name)) ||
+        voices.find(v => v.lang && v.lang.startsWith("en") && !/espeak|robot/i.test(v.name)) ||
+        voices[0] || null;
+    }
+    if ("speechSynthesis" in window) {
+      loadNaturalVoice();
+      window.speechSynthesis.onvoiceschanged = loadNaturalVoice;
+    }
+    
+    function speakNatural(phrase, rate = 0.92, pitch = 1.05) {
+      // 1. Inside Compiled Android APK (Sketchware TTS)
+      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+        window.AndroidTTS.speak(phrase);
+        return;
+      }
+      // 2. Inside Chrome / Browser (Natural Web Speech Voice)
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phrase);
+        if (preferredVoice) utter.voice = preferredVoice;
+        utter.lang = "en-US";
+        utter.rate = rate; // Slightly slower (0.92) sounds warm & natural
+        utter.pitch = pitch; // Slight warmth (1.05) avoids flat robotic tone
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+    
+        function triggerHallOfFame(winnerKey, lastScorerHandle) {
+      if (roundLocked) return;
+      roundLocked = true;
+
+      const isR = winnerKey === "ronaldo";
+      const fullName = isR ? "Cristiano Ronaldo" : "Lionel Messi";
+
+            if (isR) {
+        winsR++;
+        localStorage.setItem("goat_perm_wins_r", String(winsR));
+      } else {
+        winsM++;
+        localStorage.setItem("goat_perm_wins_m", String(winsM));
       }
 
-    }
 
-    function addVoter(user, choice, cls) {
-      const tbody = document.getElementById("voter-list");
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${user}</td><td class="${cls}">${choice} ⚽</td>`;
-      tbody.prepend(tr);
-      if (tbody.children.length > 20) tbody.removeChild(tbody.lastChild);
+
+      const winnerEl = document.getElementById("hof-winner-name");
+      winnerEl.textContent = isR ? "RONALDO WINS!" : "MESSI WINS!";
+      winnerEl.style.color = isR ? "#ff5252" : "#60a5fa";
+
+      document.getElementById("hof-final-scorer").textContent = "1000th Goal by " + lastScorerHandle;
+      document.getElementById("hof-wins-r").textContent = winsR + (winsR === 1 ? " Win" : " Wins");
+      document.getElementById("hof-wins-m").textContent = winsM + (winsM === 1 ? " Win" : " Wins");
+      document.getElementById("hof-overlay").classList.add("show");
+
+                 stopBgm(); // Physically stops bgm.mp3 during Hall of Fame
+      playChampionFanfare();
+      launchGlitters();
+
+      // 1.0s after fanfare starts: Smooth, natural single-sentence announcement
+      setTimeout(() => {
+        if (roundLocked) {
+          speakNatural(
+            `Congratulations! ... ${fullName} is the winner! ... The Real GOAT, is ${fullName}!`,
+            0.88,
+            1.05
+          );
+        }
+      }, 1000);
+
+
+      // 8.0s -> 10.0s: Final 2.0s celebration, then reset & loop new match at 10.0s
+      let sec = 10;
+      document.getElementById("hof-countdown").textContent = `NEW MATCH STARTS IN ${sec}s...`;
+      const timer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          document.getElementById("hof-countdown").textContent = `NEW MATCH STARTS IN ${sec}s...`;
+        } else {
+          clearInterval(timer);
+          scoreR = 0;
+          scoreM = 0;
+          glitterActive = false;
+          gCtx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+                            document.getElementById("hof-overlay").classList.remove("show");
+          roundLocked = false;
+          startBgm(); // Restarts bgm.mp3 for the new match
+        }
+      }, 1000);
     }
 
     function startKick(side) {
@@ -333,7 +766,7 @@
     }
 
     // 1. Realistic 3D Perspective Goalpost with Net
-    function drawGoal(x, y, w, h, score, label, labelColor, shake) {
+    function drawGoal(x, y, w, h, score, label, labelColor, shake, flash = 0) {
       ctx.fillStyle = labelColor;
       ctx.font = "900 24px 'Arial Black', sans-serif";
       ctx.textAlign = "center";
@@ -412,17 +845,35 @@
       ctx.lineTo(x + w - 2, y + 2); ctx.lineTo(x + w - 2, y + h);
       ctx.stroke();
 
-      const pipeGrad = ctx.createLinearGradient(x, y, x, y + h);
-      pipeGrad.addColorStop(0, "#ffffff");
-      pipeGrad.addColorStop(0.5, "#e6e6e6");
-      pipeGrad.addColorStop(1, "#bdbdbd");
-      ctx.strokeStyle = pipeGrad;
-      ctx.lineWidth = postW;
+                  const isFlashing = flash > 0.05;
+      const isRonaldoGoal = label === "Ronaldo";
+      const neonColor = isRonaldoGoal ? "#ff002b" : "#00b4ff"; // Pure Neon Red & Bright Neon Argentina Blue
+
+      ctx.save();
       ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (isFlashing) {
+        ctx.shadowColor = neonColor;
+        ctx.shadowBlur = 38 * flash;
+        ctx.strokeStyle = neonColor;
+        ctx.lineWidth = postW + 3;
+      } else {
+        const pipeGrad = ctx.createLinearGradient(x, y, x, y + h);
+        pipeGrad.addColorStop(0, "#ffffff");
+        pipeGrad.addColorStop(0.5, "#e6e6e6");
+        pipeGrad.addColorStop(1, "#bdbdbd");
+        ctx.strokeStyle = pipeGrad;
+        ctx.lineWidth = postW;
+      }
+
       ctx.beginPath();
       ctx.moveTo(x, y + h); ctx.lineTo(x, y);
       ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
       ctx.stroke();
+      ctx.restore();
+
+
 
       ctx.fillStyle = "#aeea00";
       ctx.font = "900 54px 'Arial Black', sans-serif";
@@ -436,7 +887,7 @@
       ctx.restore();
     }
         function drawPlayer(x, y, isRonaldo, kickAngle) {
-      const PLAYER_SCALE = 1.6; // <-- CHANGE THIS NUMBER FOR CHARACTER SIZE (1.0 = default, 1.4 = 40% bigger)
+      const PLAYER_SCALE = 1.8; // <-- CHANGE THIS NUMBER FOR CHARACTER SIZE (1.0 = default, 1.4 = 40% bigger)
       const img = isRonaldo ? imgR : imgM;
       if (img.complete && img.naturalWidth > 0) {
         ctx.save();
@@ -453,11 +904,20 @@
 
         // 2. Default Idle Breathing & Subtle Bounce
         const time = Date.now() * 0.004;
-        const idleBreath = Math.sin(time + (isRonaldo ? 0 : 2)) * 2.5;
+                // Separate Idle Bounce & Size for Ronaldo vs Messi
+        const RONALDO_IDLE  = 10;    // <-- Ronaldo idle bounce height
+        const MESSI_IDLE    = 9.5;  // <-- Messi idle bounce height
+        const RONALDO_SCALE = 1.8; // <-- Make Ronaldo bigger if his PNG has extra transparent padding
+        const MESSI_SCALE   = 1.75;  // <-- Messi size
+
+        const activeScale = isRonaldo ? RONALDO_SCALE : MESSI_SCALE;
+        
+        const idleBreath = Math.sin(time + (isRonaldo ? 0 : 2)) * (isRonaldo ? RONALDO_IDLE : MESSI_IDLE);
         let jumpY = 0;
         let leanAngle = kickAngle * 0.22;
         let scaleX = 1;
-        let scaleY = 1 + Math.sin(time) * 0.015;
+        let scaleY = 1 + Math.sin(time + (isRonaldo ? 0 : 2)) * 0.015;
+
 
         // 3. Goal Celebration Jump vs Opponent Shock Reaction
         if (anim.active && anim.phase === "net") {
@@ -476,8 +936,8 @@
         ctx.scale(scaleX, scaleY);
 
                 // Draw Transparent Cutout PNG
-        const pw = 96 * PLAYER_SCALE;
-        const ph = 165 * PLAYER_SCALE;
+        const pw = 96 * activeScale;
+const ph = 165 * activeScale;
         ctx.drawImage(img, -pw / 2, -ph, pw, ph);
         ctx.restore();
 
@@ -744,12 +1204,18 @@
       const leftGoalX = 12;
       const rightGoalX = W / 2 + 6;
 
-      drawGoal(leftGoalX, goalY, goalW, goalH, scoreR, "Ronaldo", "#d9261c", anim.netShakeR);
-      drawGoal(rightGoalX, goalY, goalW, goalH, scoreM, "Messi", "#3498db", anim.netShakeM);
+            const FLASH_FADE_SPEED = 0.027; // <-- CHANGE FLASH TIME HERE (0.008 = very long, 0.015 = medium, 0.04 = fast)
 
-      let rx = W * 0.22, ry = pitchY + 235, rKick = 0;
-      let mx = W * 0.78, my = pitchY + 235, mKick = 0;
-      let bx = W * 0.50, by = pitchY + 225, bRadius = 21, bSpin = 0;
+      if (anim.flashR > 0) anim.flashR = Math.max(0, anim.flashR - FLASH_FADE_SPEED);
+      if (anim.flashM > 0) anim.flashM = Math.max(0, anim.flashM - FLASH_FADE_SPEED);
+
+      drawGoal(leftGoalX, goalY, goalW, goalH, scoreR, "Ronaldo", "#d9261c", anim.netShakeR, anim.flashR);
+      drawGoal(rightGoalX, goalY, goalW, goalH, scoreM, "Messi", "#3498db", anim.netShakeM, anim.flashM);
+
+
+      let rx = W * 0.22, ry = pitchY + 300, rKick = 0;
+      let mx = W * 0.78, my = pitchY + 300, mKick = 0;
+      let bx = W * 0.50, by = pitchY + 255, bRadius = 21, bSpin = 0;
 
       if (anim.active) {
         const isR = anim.side === "ronaldo";
@@ -777,21 +1243,23 @@
             mKick = 0.75 - 1.65 * anim.t;
           }
           if (anim.t >= 1) { anim.phase = "fly"; anim.t = 0; }
-        }
-        else if (anim.phase === "fly") {
-          anim.t += 0.075;
-          const ease = anim.t;
+        } else if (anim.phase === "fly") {
+          anim.t += BALL_FLY_SPEED;
+          const ease = Math.min(1, anim.t);
           const curveX = Math.sin(ease * Math.PI) * (isR ? -35 : 35);
           bx = (W * 0.5) + (targetX - W * 0.5) * ease + curveX;
-          by = (pitchY + 225) + (targetY - (pitchY + 225)) * ease;
+          by = (pitchY + 255) + (targetY - (pitchY + 255)) * ease;
           bRadius = 21 - 9 * ease;
           bSpin = ease * 14;
 
-                 if (anim.t >= 1) {
+          spawnBallFire(bx, by, isR);
+          if (anim.t >= 1) {
             anim.phase = "net";
             anim.t = 0;
-            playGoalCelebration(isR);
+            spawnGoalCrackers(targetX, targetY, isR);
+            if (!roundLocked) playGoalCelebration(isR);
           }
+        
         }
         else if (anim.phase === "net") {
 
@@ -812,9 +1280,12 @@
         }
       }
 
-      drawPlayer(rx, ry, true, rKick);
+                  drawPlayer(rx, ry, true, rKick);
       drawPlayer(mx, my, false, mKick);
+      updateAndDrawBallEffects();
       drawBall(bx, by, bRadius, bSpin);
+      updateGlitters();
+
 
       requestAnimationFrame(loop);
     }
